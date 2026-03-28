@@ -1,0 +1,1143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Web-DPS Lite — India's First DPDP Compliance Scanner for SMBs</title>
+<meta name="description" content="Automated DPDP Act 2023 compliance scanner for Indian SMB websites. Scan in 30 seconds. Reports in Hindi. Powered by AI.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700&family=Outfit:wght@300;400;500;600;700;800;900&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #080c14;
+  --bg2: #0d1321;
+  --surface: #111b2e;
+  --surface2: #162035;
+  --border: #1c2d48;
+  --text: #e8ecf4;
+  --text2: #a0b0c8;
+  --text3: #6880a0;
+  --saffron: #f59e0b;
+  --saffron-glow: rgba(245,158,11,0.12);
+  --saffron-dim: #b8760a;
+  --blue: #3b82f6;
+  --blue-glow: rgba(59,130,246,0.1);
+  --green: #22c55e;
+  --red: #ef4444;
+  --orange: #f97316;
+  --purple: #a855f7;
+  --font: 'Outfit', sans-serif;
+  --serif: 'Source Serif 4', Georgia, serif;
+  --mono: 'JetBrains Mono', monospace;
+  --hindi: 'Noto Sans Devanagari', sans-serif;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior: smooth; }
+body { font-family: var(--font); background: var(--bg); color: var(--text); overflow-x: hidden; }
+
+/* Grain overlay */
+body::after {
+  content:''; position:fixed; inset:0; pointer-events:none; z-index:9999;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+  opacity: 0.4;
+}
+
+.container { max-width: 1200px; margin: 0 auto; padding: 0 2rem; }
+
+/* Nav */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  backdrop-filter: blur(20px); background: rgba(8,12,20,0.85);
+  border-bottom: 1px solid rgba(28,45,72,0.5);
+  transition: background 0.3s;
+}
+.nav-inner {
+  max-width: 1200px; margin: 0 auto; padding: 0 2rem;
+  display: flex; align-items: center; justify-content: space-between; height: 64px;
+}
+.nav-logo { display: flex; align-items: center; gap: 0.6rem; text-decoration: none; }
+.nav-logo-icon {
+  width: 36px; height: 36px; border-radius: 10px;
+  background: linear-gradient(135deg, var(--saffron), #d97706);
+  display: flex; align-items: center; justify-content: center; font-size: 1.1rem;
+  box-shadow: 0 0 20px var(--saffron-glow);
+}
+.nav-logo-text { font-weight: 700; font-size: 1.1rem; color: var(--text); }
+.nav-logo-text span { color: var(--saffron); }
+.nav-links { display: flex; gap: 2rem; align-items: center; }
+.nav-links a {
+  color: var(--text2); text-decoration: none; font-size: 0.85rem; font-weight: 500;
+  transition: color 0.2s; letter-spacing: 0.3px;
+}
+.nav-links a:hover { color: var(--saffron); }
+.nav-cta {
+  background: var(--saffron) !important; color: #000 !important; font-weight: 700 !important;
+  padding: 0.5rem 1.25rem !important; border-radius: 8px !important;
+  transition: transform 0.2s, box-shadow 0.2s !important;
+}
+.nav-cta:hover { transform: translateY(-1px); box-shadow: 0 4px 20px var(--saffron-glow); }
+.mobile-menu { display: none; background: none; border: none; color: var(--text); font-size: 1.5rem; cursor: pointer; }
+
+/* Hero */
+.hero {
+  min-height: 100vh; display: flex; align-items: center; position: relative;
+  padding-top: 64px; overflow: hidden;
+}
+.hero-grid {
+  position: absolute; inset: 0;
+  background-image:
+    radial-gradient(circle at 30% 40%, rgba(245,158,11,0.06) 0%, transparent 50%),
+    radial-gradient(circle at 70% 60%, rgba(59,130,246,0.04) 0%, transparent 50%),
+    linear-gradient(rgba(59,130,246,0.02) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(59,130,246,0.02) 1px, transparent 1px);
+  background-size: 100%, 100%, 80px 80px, 80px 80px;
+}
+.hero-content { position: relative; z-index: 1; padding: 6rem 0; }
+.hero-badge {
+  display: inline-flex; align-items: center; gap: 0.5rem;
+  padding: 0.4rem 1rem; border-radius: 999px;
+  background: var(--saffron-glow); border: 1px solid rgba(245,158,11,0.2);
+  font-size: 0.78rem; color: var(--saffron); font-weight: 600;
+  margin-bottom: 2rem; letter-spacing: 0.5px;
+  animation: fadeUp 0.8s ease-out;
+}
+.hero h1 {
+  font-size: clamp(2.5rem, 5.5vw, 4.2rem); font-weight: 900; line-height: 1.1;
+  letter-spacing: -1.5px; margin-bottom: 1.5rem;
+  animation: fadeUp 0.8s ease-out 0.1s both;
+}
+.hero h1 .accent { color: var(--saffron); }
+.hero h1 .dim { color: var(--text2); font-weight: 300; }
+.hero-sub {
+  font-size: 1.15rem; color: var(--text2); line-height: 1.7; max-width: 620px;
+  margin-bottom: 0.5rem; animation: fadeUp 0.8s ease-out 0.2s both;
+}
+.hero-sub-hi {
+  font-family: var(--hindi); font-size: 1rem; color: var(--text3); margin-bottom: 2.5rem;
+  animation: fadeUp 0.8s ease-out 0.25s both;
+}
+.hero-actions {
+  display: flex; gap: 1rem; flex-wrap: wrap;
+  animation: fadeUp 0.8s ease-out 0.3s both;
+}
+.btn {
+  display: inline-flex; align-items: center; gap: 0.5rem;
+  padding: 0.85rem 2rem; border-radius: 10px; font-size: 0.95rem;
+  font-weight: 700; text-decoration: none; cursor: pointer; border: none;
+  transition: all 0.2s; font-family: var(--font);
+}
+.btn-primary {
+  background: var(--saffron); color: #000;
+  box-shadow: 0 4px 24px var(--saffron-glow);
+}
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 32px rgba(245,158,11,0.25); }
+.btn-outline {
+  background: transparent; color: var(--text); border: 1px solid var(--border);
+}
+.btn-outline:hover { border-color: var(--saffron); color: var(--saffron); }
+.hero-stats {
+  display: flex; gap: 3rem; margin-top: 4rem; padding-top: 2rem;
+  border-top: 1px solid var(--border);
+  animation: fadeUp 0.8s ease-out 0.4s both;
+}
+.hero-stat-val { font-size: 2rem; font-weight: 800; color: var(--saffron); }
+.hero-stat-label { font-size: 0.78rem; color: var(--text3); margin-top: 0.2rem; }
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(30px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Section base */
+section { padding: 6rem 0; position: relative; }
+.section-label {
+  font-size: 0.72rem; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 2px; color: var(--saffron); margin-bottom: 1rem;
+}
+.section-title {
+  font-size: clamp(1.8rem, 3.5vw, 2.8rem); font-weight: 800;
+  letter-spacing: -0.5px; line-height: 1.2; margin-bottom: 1rem;
+}
+.section-desc { font-size: 1.05rem; color: var(--text2); line-height: 1.7; max-width: 700px; }
+
+/* Scroll reveal */
+.reveal { opacity: 0; transform: translateY(40px); transition: all 0.7s ease-out; }
+.reveal.visible { opacity: 1; transform: translateY(0); }
+
+/* Problem section */
+#problem { background: var(--bg2); }
+.penalty-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.5rem; margin-top: 3rem; }
+.penalty-card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+  padding: 2rem; text-align: center; transition: transform 0.3s, border-color 0.3s;
+}
+.penalty-card:hover { transform: translateY(-4px); border-color: rgba(239,68,68,0.3); }
+.penalty-amount { font-size: 2rem; font-weight: 900; color: var(--red); margin-bottom: 0.5rem; }
+.penalty-desc { font-size: 0.85rem; color: var(--text2); line-height: 1.5; }
+.problem-stat-bar {
+  margin-top: 3rem; padding: 2rem; background: var(--surface); border: 1px solid var(--border);
+  border-radius: 16px;
+}
+.stat-row { display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem; }
+.stat-row:last-child { margin-bottom: 0; }
+.stat-label { font-size: 0.85rem; color: var(--text2); width: 240px; flex-shrink: 0; }
+.stat-bar { flex: 1; height: 28px; background: var(--bg); border-radius: 6px; overflow: hidden; position: relative; }
+.stat-bar-fill {
+  height: 100%; border-radius: 6px; display: flex; align-items: center; padding-left: 0.75rem;
+  font-size: 0.75rem; font-weight: 700; color: #000; transition: width 1.5s ease-out;
+  width: 0;
+}
+.stat-bar-fill.red { background: linear-gradient(90deg, var(--red), #dc2626); }
+.stat-bar-fill.orange { background: linear-gradient(90deg, var(--orange), #ea580c); }
+.stat-bar-fill.saffron { background: linear-gradient(90deg, var(--saffron), #d97706); }
+
+/* Features */
+.features-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 1.5rem; margin-top: 3rem; }
+.feature-card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+  padding: 2rem; transition: all 0.3s; position: relative; overflow: hidden;
+}
+.feature-card:hover { border-color: rgba(245,158,11,0.3); transform: translateY(-3px); }
+.feature-card::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+  background: linear-gradient(90deg, var(--saffron), transparent);
+  opacity: 0; transition: opacity 0.3s;
+}
+.feature-card:hover::before { opacity: 1; }
+.feature-icon {
+  width: 48px; height: 48px; border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.4rem; margin-bottom: 1.25rem;
+}
+.feature-title { font-size: 1.1rem; font-weight: 700; margin-bottom: 0.5rem; }
+.feature-desc { font-size: 0.88rem; color: var(--text2); line-height: 1.6; }
+.feature-tag {
+  display: inline-block; margin-top: 0.75rem; font-size: 0.65rem; font-weight: 700;
+  padding: 0.2rem 0.5rem; border-radius: 4px; text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+/* How it works */
+#how-it-works { background: var(--bg2); }
+.steps { display: flex; gap: 0; margin-top: 3rem; position: relative; }
+.step {
+  flex: 1; padding: 2rem; text-align: center; position: relative;
+}
+.step::after {
+  content: ''; position: absolute; top: 40px; right: -20px;
+  border: 8px solid transparent; border-left-color: var(--saffron);
+  z-index: 2;
+}
+.step:last-child::after { display: none; }
+.step-num {
+  width: 56px; height: 56px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--saffron), #d97706);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.3rem; font-weight: 900; color: #000;
+  margin: 0 auto 1.25rem; box-shadow: 0 0 30px var(--saffron-glow);
+}
+.step-title { font-size: 1.05rem; font-weight: 700; margin-bottom: 0.5rem; }
+.step-desc { font-size: 0.85rem; color: var(--text2); line-height: 1.6; }
+
+/* Video section */
+.video-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 2rem; margin-top: 3rem; }
+.video-card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+  overflow: hidden; cursor: pointer; transition: all 0.3s;
+}
+.video-card:hover { border-color: rgba(245,158,11,0.3); transform: translateY(-3px); }
+.video-preview {
+  height: 260px; position: relative; overflow: hidden;
+  background: var(--bg2);
+}
+.video-preview .mock-browser {
+  position: absolute; inset: 12px; border-radius: 8px; overflow: hidden;
+  background: var(--bg); border: 1px solid var(--border);
+}
+.mock-browser-bar {
+  height: 28px; background: var(--surface2); display: flex; align-items: center;
+  padding: 0 10px; gap: 6px; border-bottom: 1px solid var(--border);
+}
+.mock-dot { width: 8px; height: 8px; border-radius: 50%; }
+.mock-url {
+  flex: 1; background: var(--bg); border-radius: 4px; height: 16px;
+  margin-left: 8px; display: flex; align-items: center; padding: 0 8px;
+  font-family: var(--mono); font-size: 0.55rem; color: var(--text3);
+}
+.mock-body { padding: 10px; position: relative; height: calc(100% - 28px); overflow: hidden; }
+.play-overlay {
+  position: absolute; inset: 0; display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  background: rgba(8,12,20,0.7); backdrop-filter: blur(4px);
+  transition: opacity 0.3s; z-index: 5;
+}
+.video-card.playing .play-overlay { opacity: 0; pointer-events: none; }
+.play-btn {
+  width: 64px; height: 64px; border-radius: 50%;
+  background: var(--saffron); display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 0 40px var(--saffron-glow); transition: transform 0.2s;
+}
+.play-btn:hover { transform: scale(1.1); }
+.play-icon { font-size: 1.5rem; margin-left: 4px; }
+.play-label { margin-top: 0.75rem; font-size: 0.82rem; color: var(--text2); }
+.video-info { padding: 1.25rem; }
+.video-title { font-size: 1rem; font-weight: 700; margin-bottom: 0.3rem; }
+.video-duration { font-size: 0.75rem; color: var(--text3); }
+
+/* Animation frames inside mock browser */
+.anim-frame { position: absolute; inset: 0; opacity: 0; transition: opacity 0.5s; padding: 8px; }
+.anim-frame.active { opacity: 1; }
+.anim-scan-input {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 6px;
+  padding: 6px 8px; font-family: var(--mono); font-size: 0.6rem; color: var(--saffron);
+  margin-bottom: 8px; display: flex; align-items: center; gap: 4px;
+}
+.anim-scan-btn {
+  background: var(--saffron); color: #000; border: none; border-radius: 4px;
+  padding: 3px 10px; font-size: 0.55rem; font-weight: 700;
+}
+.anim-progress {
+  height: 4px; background: var(--border); border-radius: 2px; margin: 8px 0; overflow: hidden;
+}
+.anim-progress-fill {
+  height: 100%; background: var(--saffron); border-radius: 2px;
+  animation: progressFill 3s ease-in-out forwards;
+  width: 0;
+}
+@keyframes progressFill { to { width: 100%; } }
+.anim-check { display: flex; align-items: center; gap: 6px; font-size: 0.55rem; color: var(--text2); margin: 4px 0; }
+.anim-check .check { color: var(--green); font-weight: 700; }
+.anim-check .fail { color: var(--red); font-weight: 700; }
+.anim-score-ring {
+  width: 60px; height: 60px; margin: 8px auto; position: relative;
+}
+.anim-score-ring svg { transform: rotate(-90deg); }
+.anim-score-val {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  font-size: 0.85rem; font-weight: 800; color: var(--saffron);
+}
+.anim-issue {
+  background: var(--surface2); border-left: 2px solid var(--red); border-radius: 4px;
+  padding: 4px 8px; margin: 4px 0; font-size: 0.5rem; color: var(--text2);
+}
+.anim-issue .sev {
+  font-size: 0.45rem; font-weight: 700; padding: 1px 4px; border-radius: 2px;
+  margin-right: 4px;
+}
+.anim-issue .sev-h { background: rgba(239,68,68,0.2); color: var(--red); }
+.anim-issue .sev-m { background: rgba(249,115,22,0.2); color: var(--orange); }
+.anim-badge-result {
+  text-align: center; margin-top: 6px; padding: 4px; border-radius: 6px;
+}
+
+/* Demo section */
+#demo { background: var(--bg2); }
+.demo-container {
+  max-width: 700px; margin: 3rem auto 0; background: var(--surface);
+  border: 1px solid var(--border); border-radius: 20px; padding: 2.5rem;
+  position: relative;
+}
+.demo-container::before {
+  content: ''; position: absolute; inset: -1px; border-radius: 20px;
+  background: linear-gradient(135deg, rgba(245,158,11,0.2), transparent, rgba(59,130,246,0.1));
+  z-index: -1; filter: blur(1px);
+}
+.demo-input-row { display: flex; gap: 0; border-radius: 12px; overflow: hidden; border: 1px solid var(--border); }
+.demo-input-row input {
+  flex: 1; background: var(--bg); border: none; padding: 1rem 1.25rem;
+  font-size: 1rem; color: var(--text); font-family: var(--mono); outline: none;
+}
+.demo-input-row input::placeholder { color: var(--text3); }
+.demo-scan-btn {
+  background: var(--saffron); color: #000; border: none; padding: 1rem 2rem;
+  font-size: 0.95rem; font-weight: 700; cursor: pointer; font-family: var(--font);
+  transition: background 0.2s; white-space: nowrap;
+}
+.demo-scan-btn:hover { background: #d97706; }
+.demo-scan-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.demo-status { text-align: center; margin-top: 1.5rem; display: none; }
+.demo-spinner {
+  width: 40px; height: 40px; border: 3px solid var(--border);
+  border-top-color: var(--saffron); border-radius: 50%;
+  animation: spin 0.8s linear infinite; margin: 0 auto 1rem;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.demo-status-text { color: var(--text2); font-size: 0.85rem; }
+.demo-error { color: var(--red); margin-top: 1rem; font-size: 0.85rem; text-align: center; display: none; }
+.demo-result { margin-top: 2rem; display: none; }
+.demo-score-card {
+  text-align: center; padding: 1.5rem; background: var(--bg); border-radius: 14px;
+  border: 1px solid var(--border); margin-bottom: 1.5rem;
+}
+.demo-score-big { font-size: 3rem; font-weight: 900; line-height: 1; }
+.demo-score-max { font-size: 1rem; color: var(--text3); }
+.demo-grade-badge {
+  display: inline-block; padding: 0.4rem 1.5rem; border-radius: 999px;
+  font-weight: 800; font-size: 0.9rem; margin-top: 0.75rem;
+}
+.demo-cats { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 0.75rem; margin-bottom: 1.5rem; }
+.demo-cat {
+  background: var(--bg); border: 1px solid var(--border); border-radius: 10px;
+  padding: 0.75rem; text-align: center;
+}
+.demo-cat-name { font-size: 0.65rem; color: var(--text3); margin-bottom: 0.3rem; }
+.demo-cat-score { font-size: 1.2rem; font-weight: 800; }
+.demo-issues-preview { max-height: 200px; overflow-y: auto; }
+.demo-issue-item {
+  display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem;
+  border-bottom: 1px solid var(--border); font-size: 0.8rem;
+}
+.demo-issue-item:last-child { border-bottom: none; }
+.demo-sev {
+  font-size: 0.6rem; font-weight: 700; padding: 0.15rem 0.4rem; border-radius: 3px;
+  flex-shrink: 0;
+}
+.demo-sev-CRITICAL,.demo-sev-HIGH { background: rgba(239,68,68,0.15); color: var(--red); }
+.demo-sev-MEDIUM { background: rgba(249,115,22,0.15); color: var(--orange); }
+.demo-sev-LOW { background: rgba(234,179,8,0.15); color: var(--saffron); }
+.demo-full-link { text-align: center; margin-top: 1rem; }
+.demo-full-link a { color: var(--saffron); font-size: 0.85rem; font-weight: 600; }
+
+/* DPDP compliance info */
+#compliance { }
+.compliance-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem; margin-top: 3rem; }
+.compliance-card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+  padding: 2rem; position: relative;
+}
+.compliance-section-tag {
+  display: inline-block; font-size: 0.65rem; font-weight: 700;
+  padding: 0.2rem 0.6rem; border-radius: 4px;
+  background: rgba(59,130,246,0.12); color: var(--blue);
+  margin-bottom: 0.75rem;
+}
+.compliance-title { font-size: 1.05rem; font-weight: 700; margin-bottom: 0.4rem; }
+.compliance-title-hi { font-family: var(--hindi); font-size: 0.85rem; color: var(--text3); margin-bottom: 0.75rem; }
+.compliance-desc { font-size: 0.85rem; color: var(--text2); line-height: 1.6; }
+.compliance-check { display: flex; align-items: center; gap: 0.4rem; font-size: 0.78rem; color: var(--green); margin-top: 0.5rem; }
+
+/* Enquiry */
+#enquiry { background: var(--bg2); }
+.enquiry-container { max-width: 600px; margin: 3rem auto 0; }
+.enquiry-form {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+  padding: 2.5rem;
+}
+.form-group { margin-bottom: 1.25rem; }
+.form-label { display: block; font-size: 0.82rem; font-weight: 600; color: var(--text2); margin-bottom: 0.4rem; }
+.form-input, .form-textarea, .form-select {
+  width: 100%; background: var(--bg); border: 1px solid var(--border); border-radius: 10px;
+  padding: 0.8rem 1rem; font-size: 0.9rem; color: var(--text); font-family: var(--font);
+  outline: none; transition: border-color 0.2s;
+}
+.form-input:focus, .form-textarea:focus, .form-select:focus { border-color: var(--saffron); }
+.form-textarea { resize: vertical; min-height: 100px; }
+.form-select option { background: var(--surface); }
+.form-submit {
+  width: 100%; background: var(--saffron); color: #000; border: none; border-radius: 10px;
+  padding: 0.9rem; font-size: 1rem; font-weight: 700; cursor: pointer;
+  font-family: var(--font); transition: all 0.2s;
+}
+.form-submit:hover { background: #d97706; transform: translateY(-1px); }
+.form-success {
+  display: none; text-align: center; padding: 2rem;
+  color: var(--green); font-weight: 600;
+}
+
+/* Footer */
+footer {
+  padding: 4rem 0 2rem; border-top: 1px solid var(--border);
+}
+.footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 3rem; margin-bottom: 3rem; }
+.footer-brand-desc { font-size: 0.85rem; color: var(--text3); line-height: 1.6; margin-top: 1rem; }
+.footer-brand-hi { font-family: var(--hindi); font-size: 0.78rem; color: var(--text3); opacity: 0.6; margin-top: 0.5rem; }
+.footer-col-title { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px; color: var(--text3); margin-bottom: 1rem; }
+.footer-col a { display: block; font-size: 0.85rem; color: var(--text2); text-decoration: none; margin-bottom: 0.6rem; transition: color 0.2s; }
+.footer-col a:hover { color: var(--saffron); }
+.footer-bottom {
+  display: flex; justify-content: space-between; align-items: center;
+  padding-top: 2rem; border-top: 1px solid var(--border);
+  font-size: 0.75rem; color: var(--text3);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .nav-links { display: none; }
+  .mobile-menu { display: block; }
+  .hero h1 { font-size: 2rem; }
+  .hero-stats { flex-wrap: wrap; gap: 1.5rem; }
+  .steps { flex-direction: column; }
+  .step::after { display: none; }
+  .video-grid { grid-template-columns: 1fr; }
+  .footer-grid { grid-template-columns: 1fr 1fr; }
+  .features-grid { grid-template-columns: 1fr; }
+  .compliance-grid { grid-template-columns: 1fr; }
+  .penalty-grid { grid-template-columns: repeat(2, 1fr); }
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-inner">
+    <a href="#" class="nav-logo">
+      <div class="nav-logo-icon">🛡</div>
+      <div class="nav-logo-text">Web-DPS <span>Lite</span></div>
+    </a>
+    <div class="nav-links">
+      <a href="#problem">Why DPDP</a>
+      <a href="#features">Features</a>
+      <a href="#how-it-works">How It Works</a>
+      <a href="#videos">Watch</a>
+      <a href="#demo">Try Demo</a>
+      <a href="#enquiry" class="nav-cta">Get Started</a>
+    </div>
+    <button class="mobile-menu" onclick="document.querySelector('.nav-links').classList.toggle('show')">☰</button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="hero">
+  <div class="hero-grid"></div>
+  <div class="container hero-content">
+    <div class="hero-badge">DPDP ACT 2023 COMPLIANCE</div>
+    <h1>
+      Is your website<br>
+      <span class="accent">DPDP ready?</span><br>
+      <span class="dim">Find out in 30 seconds.</span>
+    </h1>
+    <p class="hero-sub">India's first automated compliance scanner built for SMB websites. Enter your URL, get a complete DPDP Act assessment with exact section references, bilingual reports, and AI-powered fix recommendations.</p>
+    <p class="hero-sub-hi">भारत का पहला स्वचालित अनुपालन स्कैनर SMB वेबसाइटों के लिए। अपना URL दर्ज करें, 30 सेकंड में पूर्ण DPDP अधिनियम मूल्यांकन प्राप्त करें।</p>
+    <div class="hero-actions">
+      <a href="#demo" class="btn btn-primary">Scan Your Website Free →</a>
+      <a href="#how-it-works" class="btn btn-outline">See How It Works</a>
+    </div>
+    <div class="hero-stats">
+      <div><div class="hero-stat-val">25+</div><div class="hero-stat-label">Compliance Checks</div></div>
+      <div><div class="hero-stat-val">10</div><div class="hero-stat-label">DPDP Act Sections</div></div>
+      <div><div class="hero-stat-val">30s</div><div class="hero-stat-label">Scan Time</div></div>
+      <div><div class="hero-stat-val">हिंदी</div><div class="hero-stat-label">Bilingual Reports</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- PROBLEM -->
+<section id="problem">
+  <div class="container">
+    <div class="reveal">
+      <div class="section-label">The Problem</div>
+      <div class="section-title">DPDP penalties are real.<br>Most SMBs aren't ready.</div>
+      <p class="section-desc">The Digital Personal Data Protection Act 2023 is now in effect. Every business collecting personal data through its website must comply. The penalties are among the steepest in the world.</p>
+    </div>
+    <div class="penalty-grid reveal">
+      <div class="penalty-card">
+        <div class="penalty-amount">₹250 Cr</div>
+        <div class="penalty-desc">Failure to take reasonable security safeguards</div>
+      </div>
+      <div class="penalty-card">
+        <div class="penalty-amount">₹200 Cr</div>
+        <div class="penalty-desc">Non-compliance with children's data provisions</div>
+      </div>
+      <div class="penalty-card">
+        <div class="penalty-amount">₹200 Cr</div>
+        <div class="penalty-desc">Failure to notify Data Protection Board of breach</div>
+      </div>
+      <div class="penalty-card">
+        <div class="penalty-amount">₹50 Cr</div>
+        <div class="penalty-desc">Non-compliance with any other provision of the Act</div>
+      </div>
+    </div>
+    <div class="problem-stat-bar reveal">
+      <div class="stat-row">
+        <div class="stat-label">Indian SMBs non-compliant</div>
+        <div class="stat-bar"><div class="stat-bar-fill red" data-width="95">95%</div></div>
+      </div>
+      <div class="stat-row">
+        <div class="stat-label">Websites without privacy policy</div>
+        <div class="stat-bar"><div class="stat-bar-fill orange" data-width="82">82%</div></div>
+      </div>
+      <div class="stat-row">
+        <div class="stat-label">No cookie consent mechanism</div>
+        <div class="stat-bar"><div class="stat-bar-fill saffron" data-width="88">88%</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section id="features">
+  <div class="container">
+    <div class="reveal">
+      <div class="section-label">Features</div>
+      <div class="section-title">Everything you need for<br>DPDP compliance.</div>
+      <p class="section-desc">Five specialized analyzers, AI recommendations, Hindi reports, and a complete audit trail.</p>
+    </div>
+    <div class="features-grid">
+      <div class="feature-card reveal">
+        <div class="feature-icon" style="background:rgba(59,130,246,0.12)">📋</div>
+        <div class="feature-title">Privacy Policy Analyzer</div>
+        <div class="feature-desc">Checks for data collection disclosure, purpose statements, retention periods, third-party sharing, consent withdrawal, grievance contacts, children's data, and Hindi availability. 65 points across 9 checks.</div>
+        <span class="feature-tag" style="background:rgba(59,130,246,0.12);color:var(--blue)">DPDP Sections 5, 6, 8, 9</span>
+      </div>
+      <div class="feature-card reveal">
+        <div class="feature-icon" style="background:rgba(245,158,11,0.12)">🍪</div>
+        <div class="feature-title">Cookie Consent Scanner</div>
+        <div class="feature-desc">Detects cookie banners, opt-out buttons, pre-ticked checkboxes, and policy links. Recognizes 15+ consent management platforms including OneTrust, CookieBot, and Klaro.</div>
+        <span class="feature-tag" style="background:rgba(245,158,11,0.12);color:var(--saffron)">DPDP Section 5, 6</span>
+      </div>
+      <div class="feature-card reveal">
+        <div class="feature-icon" style="background:rgba(34,197,94,0.12)">📝</div>
+        <div class="feature-title">Form Disclosure Checker</div>
+        <div class="feature-desc">Scans every data collection form for consent checkboxes, purpose disclosure text, privacy policy links, and data minimization. Side-by-side "wrong vs right" examples included.</div>
+        <span class="feature-tag" style="background:rgba(34,197,94,0.12);color:var(--green)">DPDP Section 4, 5, 6</span>
+      </div>
+      <div class="feature-card reveal">
+        <div class="feature-icon" style="background:rgba(168,85,247,0.12)">🤖</div>
+        <div class="feature-title">AI-Powered Analysis</div>
+        <div class="feature-desc">Optional Llama 3.3 70B integration for expert-level recommendations with priority levels, estimated effort, compliance roadmaps, and risk assessments. Fully consent-gated.</div>
+        <span class="feature-tag" style="background:rgba(168,85,247,0.12);color:var(--purple)">Opt-in Only</span>
+      </div>
+      <div class="feature-card reveal">
+        <div class="feature-icon" style="background:rgba(239,68,68,0.12)">⚖️</div>
+        <div class="feature-title">DPDP Act Section Mapping</div>
+        <div class="feature-desc">Every issue maps to exact DPDP Act sections (4, 5, 6, 8, 9) with bilingual legal summaries. Shows what exists, what's missing, and exactly how it should look.</div>
+        <span class="feature-tag" style="background:rgba(239,68,68,0.12);color:var(--red)">10 Sections Referenced</span>
+      </div>
+      <div class="feature-card reveal">
+        <div class="feature-icon" style="background:rgba(245,158,11,0.12)">📄</div>
+        <div class="feature-title">Hindi PDF Reports</div>
+        <div class="feature-desc">Complete compliance reports in Devanagari script. Includes consent records, category scores, all issues with fixes, AI recommendations, and embeddable badge code.</div>
+        <span class="feature-tag" style="background:rgba(245,158,11,0.12);color:var(--saffron)">हिंदी रिपोर्ट</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section id="how-it-works">
+  <div class="container">
+    <div class="reveal">
+      <div class="section-label">How It Works</div>
+      <div class="section-title">URL to compliance report<br>in three steps.</div>
+    </div>
+    <div class="steps reveal">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-title">Enter Your URL</div>
+        <div class="step-desc">Paste your homepage URL. Optionally specify your privacy policy, contact, and form pages for maximum accuracy.</div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-title">Auto-Scan (30 sec)</div>
+        <div class="step-desc">We fetch your homepage, auto-detect key pages, and run 25+ compliance checks across 5 analyzers mapped to DPDP Act sections.</div>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-title">Get Your Report</div>
+        <div class="step-desc">Score out of 180, grade (A/B/C/D), prioritized issues with pictorial examples, DPDP references, and fix instructions in Hindi + English.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- VIDEOS -->
+<section id="videos">
+  <div class="container">
+    <div class="reveal">
+      <div class="section-label">Watch It In Action</div>
+      <div class="section-title">See Web-DPS Lite scan a website.</div>
+      <p class="section-desc">Interactive walkthroughs showing the scanner and report generation in real-time.</p>
+    </div>
+    <div class="video-grid reveal">
+      <!-- Video 1: Scanning Process -->
+      <div class="video-card" id="video1" onclick="playVideo(1)">
+        <div class="video-preview">
+          <div class="mock-browser">
+            <div class="mock-browser-bar">
+              <div class="mock-dot" style="background:#ef4444"></div>
+              <div class="mock-dot" style="background:#eab308"></div>
+              <div class="mock-dot" style="background:#22c55e"></div>
+              <div class="mock-url">localhost:8000</div>
+            </div>
+            <div class="mock-body">
+              <!-- Frame 1: Input -->
+              <div class="anim-frame active" id="v1f1">
+                <div style="text-align:center;margin-top:20px">
+                  <div style="font-size:0.7rem;font-weight:800;color:var(--text);margin-bottom:12px">Web-DPS Lite</div>
+                  <div class="anim-scan-input">
+                    <span style="opacity:0.5">https://</span><span id="v1-url"></span><span class="cursor" style="animation:blink 1s infinite">|</span>
+                    <style>@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}</style>
+                  </div>
+                  <div class="anim-scan-btn">Scan Now</div>
+                </div>
+              </div>
+              <!-- Frame 2: Scanning -->
+              <div class="anim-frame" id="v1f2">
+                <div style="text-align:center;margin-top:8px">
+                  <div class="demo-spinner" style="width:24px;height:24px;border-width:2px;margin-bottom:6px"></div>
+                  <div style="font-size:0.55rem;color:var(--text2)" id="v1-status">Fetching homepage...</div>
+                  <div class="anim-progress"><div class="anim-progress-fill" id="v1-progress"></div></div>
+                  <div id="v1-checks" style="text-align:left;margin-top:8px"></div>
+                </div>
+              </div>
+              <!-- Frame 3: Results -->
+              <div class="anim-frame" id="v1f3">
+                <div style="text-align:center">
+                  <div class="anim-score-ring">
+                    <svg width="60" height="60" viewBox="0 0 60 60">
+                      <circle cx="30" cy="30" r="24" fill="none" stroke="var(--border)" stroke-width="4"/>
+                      <circle cx="30" cy="30" r="24" fill="none" stroke="var(--orange)" stroke-width="4"
+                        stroke-dasharray="150.8" stroke-dashoffset="67" stroke-linecap="round"/>
+                    </svg>
+                    <div class="anim-score-val">90</div>
+                  </div>
+                  <div style="font-size:0.6rem;font-weight:700;color:var(--orange);margin-bottom:6px">Grade C — Needs Improvement</div>
+                  <div class="anim-issue"><span class="sev sev-h">HIGH</span>Missing consent checkbox</div>
+                  <div class="anim-issue"><span class="sev sev-h">HIGH</span>No cookie consent banner</div>
+                  <div class="anim-issue"><span class="sev sev-m">MED</span>No Hindi privacy policy</div>
+                </div>
+              </div>
+              <div class="play-overlay">
+                <div class="play-btn"><span class="play-icon">▶</span></div>
+                <div class="play-label">Watch: Scanning a Website</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="video-info">
+          <div class="video-title">Scanning a Website for DPDP Compliance</div>
+          <div class="video-duration">~15 second walkthrough</div>
+        </div>
+      </div>
+
+      <!-- Video 2: Report & Fixes -->
+      <div class="video-card" id="video2" onclick="playVideo(2)">
+        <div class="video-preview">
+          <div class="mock-browser">
+            <div class="mock-browser-bar">
+              <div class="mock-dot" style="background:#ef4444"></div>
+              <div class="mock-dot" style="background:#eab308"></div>
+              <div class="mock-dot" style="background:#22c55e"></div>
+              <div class="mock-url">Report: example.com</div>
+            </div>
+            <div class="mock-body">
+              <!-- Frame 1: Issue detail -->
+              <div class="anim-frame active" id="v2f1">
+                <div style="font-size:0.6rem;font-weight:700;margin-bottom:4px">Issue Detail</div>
+                <div class="anim-issue" style="border-left-color:var(--red)">
+                  <span class="sev sev-h">HIGH</span> Missing consent checkbox
+                </div>
+                <div style="font-size:0.45rem;color:var(--red);margin:3px 0">✗ EXISTS: Form has no checkbox</div>
+                <div style="font-size:0.45rem;color:var(--orange)">⚠ MISSING: Consent checkbox before submit</div>
+              </div>
+              <!-- Frame 2: How it should look -->
+              <div class="anim-frame" id="v2f2">
+                <div style="font-size:0.5rem;font-weight:700;color:var(--green);margin-bottom:4px">✓ How It Should Look:</div>
+                <div style="background:var(--bg);border:1px solid var(--border);border-radius:4px;padding:6px;font-size:0.45rem;color:var(--text2)">
+                  <div>Name: [___________]</div>
+                  <div>Email: [___________]</div>
+                  <div style="margin-top:4px">☐ I agree to the Privacy Policy</div>
+                  <div style="margin-top:3px;background:var(--saffron);color:#000;text-align:center;border-radius:2px;padding:2px;font-weight:700">Submit</div>
+                </div>
+              </div>
+              <!-- Frame 3: DPDP Reference -->
+              <div class="anim-frame" id="v2f3">
+                <div style="display:flex;gap:4px;align-items:center;margin-bottom:4px">
+                  <span style="font-size:0.5rem;font-weight:700;color:var(--blue);background:rgba(59,130,246,0.12);padding:1px 4px;border-radius:3px">Section 6(1)</span>
+                  <span style="font-size:0.5rem;font-weight:600">Consent</span>
+                </div>
+                <div style="font-size:0.45rem;color:var(--text2);line-height:1.5">Consent must be free, specific, informed, and by clear affirmative action.</div>
+                <div style="font-size:0.45rem;color:var(--text3);margin-top:4px;font-family:var(--hindi)">सहमति स्वतंत्र, विशिष्ट, सूचित होनी चाहिए।</div>
+                <div style="margin-top:6px;background:rgba(34,197,94,0.08);border-radius:4px;padding:4px;font-size:0.45rem;color:var(--green)">
+                  ✓ Fix: Add consent checkbox to every form
+                </div>
+              </div>
+              <div class="play-overlay">
+                <div class="play-btn"><span class="play-icon">▶</span></div>
+                <div class="play-label">Watch: Issue Details & DPDP Fixes</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="video-info">
+          <div class="video-title">Understanding Issues, Examples & DPDP References</div>
+          <div class="video-duration">~12 second walkthrough</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DPDP COMPLIANCE INFO -->
+<section id="compliance">
+  <div class="container">
+    <div class="reveal">
+      <div class="section-label">DPDP Act Coverage</div>
+      <div class="section-title">How Web-DPS Lite maps to the<br>DPDP Act 2023.</div>
+      <p class="section-desc">Every check traces directly to a specific section of the Digital Personal Data Protection Act.</p>
+    </div>
+    <div class="compliance-grid">
+      <div class="compliance-card reveal">
+        <span class="compliance-section-tag">Section 5(1)</span>
+        <div class="compliance-title">Notice & Consent</div>
+        <div class="compliance-title-hi">सूचना और सहमति</div>
+        <div class="compliance-desc">Every Data Fiduciary must give notice containing: description of personal data, purpose of processing, and manner of exercising rights.</div>
+        <div class="compliance-check">✓ We check: Privacy policy presence, data disclosure, purpose statements</div>
+      </div>
+      <div class="compliance-card reveal">
+        <span class="compliance-section-tag">Section 6(1)</span>
+        <div class="compliance-title">Free & Informed Consent</div>
+        <div class="compliance-title-hi">स्वतंत्र और सूचित सहमति</div>
+        <div class="compliance-desc">Consent must be free, specific, informed, unconditional, and given by clear affirmative action. Pre-ticked boxes are NOT valid consent.</div>
+        <div class="compliance-check">✓ We check: Consent checkboxes, pre-ticked detection, cookie opt-out</div>
+      </div>
+      <div class="compliance-card reveal">
+        <span class="compliance-section-tag">Section 6(4)</span>
+        <div class="compliance-title">Right to Withdraw</div>
+        <div class="compliance-title-hi">सहमति वापस लेने का अधिकार</div>
+        <div class="compliance-desc">Data Principal can withdraw consent at any time. Ease of withdrawal must match ease of giving consent.</div>
+        <div class="compliance-check">✓ We check: Consent withdrawal mechanism in privacy policy</div>
+      </div>
+      <div class="compliance-card reveal">
+        <span class="compliance-section-tag">Section 8(7)</span>
+        <div class="compliance-title">Retention & Erasure</div>
+        <div class="compliance-title-hi">संग्रहण और मिटाना</div>
+        <div class="compliance-desc">Data must be erased when consent is withdrawn or the specified purpose is no longer served.</div>
+        <div class="compliance-check">✓ We check: Retention period disclosure in privacy policy</div>
+      </div>
+      <div class="compliance-card reveal">
+        <span class="compliance-section-tag">Section 8(10)</span>
+        <div class="compliance-title">Grievance Redressal</div>
+        <div class="compliance-title-hi">शिकायत निवारण</div>
+        <div class="compliance-desc">Must publish contact details of a Data Protection Officer or grievance officer to answer questions from Data Principals.</div>
+        <div class="compliance-check">✓ We check: Grievance officer email, phone, address, response SLA</div>
+      </div>
+      <div class="compliance-card reveal">
+        <span class="compliance-section-tag">Section 9</span>
+        <div class="compliance-title">Children's Data</div>
+        <div class="compliance-title-hi">बच्चों के डेटा का प्रसंस्करण</div>
+        <div class="compliance-desc">Must obtain verifiable parental consent before processing a child's data. Tracking and targeted advertising to children is prohibited.</div>
+        <div class="compliance-check">✓ We check: Children's data mentions, age restrictions, parental consent</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DEMO -->
+<section id="demo">
+  <div class="container">
+    <div class="reveal" style="text-align:center">
+      <div class="section-label">Live Demo</div>
+      <div class="section-title">Try it now. Free.</div>
+      <p class="section-desc" style="margin:0 auto 0.5rem">Enter any website URL to get an instant DPDP compliance scan.</p>
+      <p style="font-family:var(--hindi);color:var(--text3);font-size:0.9rem">किसी भी वेबसाइट का URL डालें और तुरंत DPDP अनुपालन स्कैन प्राप्त करें।</p>
+    </div>
+    <div class="demo-container reveal">
+      <div class="demo-input-row">
+        <input type="text" id="demoUrl" placeholder="Enter website URL (e.g. example.com)" />
+        <button class="demo-scan-btn" id="demoBtn" onclick="runDemo()">Scan Free</button>
+      </div>
+      <div class="demo-status" id="demoStatus">
+        <div class="demo-spinner"></div>
+        <div class="demo-status-text" id="demoStatusText">Scanning website...</div>
+      </div>
+      <div class="demo-error" id="demoError"></div>
+      <div class="demo-result" id="demoResult"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ENQUIRY -->
+<section id="enquiry">
+  <div class="container">
+    <div class="reveal" style="text-align:center">
+      <div class="section-label">Get In Touch</div>
+      <div class="section-title">Ready to get DPDP compliant?</div>
+      <p class="section-desc" style="margin:0 auto">Tell us about your business and we'll help you get started.</p>
+    </div>
+    <div class="enquiry-container reveal">
+      <div class="enquiry-form" id="enquiryForm">
+        <div class="form-group">
+          <label class="form-label">Full Name / पूरा नाम *</label>
+          <input class="form-input" type="text" id="enqName" required placeholder="Rajesh Kumar" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Business Email / व्यावसायिक ईमेल *</label>
+          <input class="form-input" type="email" id="enqEmail" required placeholder="rajesh@company.com" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Phone / फोन</label>
+          <input class="form-input" type="tel" id="enqPhone" placeholder="+91 98765 43210" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Website URL / वेबसाइट</label>
+          <input class="form-input" type="url" id="enqWebsite" placeholder="https://yourcompany.com" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">What do you need? / आपको क्या चाहिए? *</label>
+          <select class="form-select" id="enqType">
+            <option value="">Select / चुनें</option>
+            <option value="free-scan">Free compliance scan / मुफ्त अनुपालन स्कैन</option>
+            <option value="pro">Pro subscription / प्रो सब्सक्रिप्शन</option>
+            <option value="enterprise">Enterprise / White-label</option>
+            <option value="api">API access / API एक्सेस</option>
+            <option value="consultation">DPDP consultation / DPDP परामर्श</option>
+            <option value="other">Other / अन्य</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Message / संदेश</label>
+          <textarea class="form-textarea" id="enqMessage" placeholder="Tell us about your compliance needs..."></textarea>
+        </div>
+        <button class="form-submit" onclick="submitEnquiry()">Submit Enquiry / पूछताछ भेजें</button>
+      </div>
+      <div class="form-success" id="formSuccess">
+        <div style="font-size:2rem;margin-bottom:1rem">✓</div>
+        <div style="font-size:1.2rem;margin-bottom:0.5rem">Thank you! We'll get back within 24 hours.</div>
+        <div style="font-family:var(--hindi);color:var(--text2)">धन्यवाद! हम 24 घंटे के भीतर आपसे संपर्क करेंगे।</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <a href="#" class="nav-logo" style="display:inline-flex;margin-bottom:0.5rem">
+          <div class="nav-logo-icon">🛡</div>
+          <div class="nav-logo-text">Web-DPS <span>Lite</span></div>
+        </a>
+        <div class="footer-brand-desc">India's first automated DPDP compliance scanner for SMB websites. Scan in 30 seconds, reports in Hindi.</div>
+        <div class="footer-brand-hi">भारत का पहला स्वचालित DPDP अनुपालन स्कैनर। 30 सेकंड में स्कैन, हिंदी में रिपोर्ट।</div>
+      </div>
+      <div class="footer-col">
+        <div class="footer-col-title">Product</div>
+        <a href="#features">Features</a>
+        <a href="#demo">Free Scan</a>
+        <a href="#how-it-works">How It Works</a>
+        <a href="#compliance">DPDP Coverage</a>
+      </div>
+      <div class="footer-col">
+        <div class="footer-col-title">Company</div>
+        <a href="#enquiry">Contact</a>
+        <a href="#">Privacy Policy</a>
+        <a href="#">Terms of Service</a>
+        <a href="#">Blog</a>
+      </div>
+      <div class="footer-col">
+        <div class="footer-col-title">Resources</div>
+        <a href="#">DPDP Act Guide</a>
+        <a href="#">API Docs</a>
+        <a href="#">Hindi Report Sample</a>
+        <a href="#">FAQ</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>&copy; 2026 dpdpaudits.in. All rights reserved.</span>
+      <span>Built for India's DPDP Act 2023</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+// ── Scroll Reveal ──
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); } });
+}, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+// ── Stat bars animate on scroll ──
+const statObserver = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.querySelectorAll('.stat-bar-fill').forEach(bar => {
+        bar.style.width = bar.dataset.width + '%';
+      });
+    }
+  });
+}, { threshold: 0.3 });
+document.querySelectorAll('.problem-stat-bar').forEach(el => statObserver.observe(el));
+
+// ── Video Animations ──
+function playVideo(id) {
+  const card = document.getElementById('video' + id);
+  if (card.classList.contains('playing')) return;
+  card.classList.add('playing');
+
+  if (id === 1) {
+    // Video 1: Scanning animation
+    const url = 'shop.example.com';
+    const urlEl = document.getElementById('v1-url');
+    let i = 0;
+    const typeTimer = setInterval(() => {
+      if (i <= url.length) { urlEl.textContent = url.slice(0, i++); }
+      else { clearInterval(typeTimer); setTimeout(() => showV1Frame(2), 600); }
+    }, 80);
+
+    function showV1Frame(frame) {
+      document.querySelectorAll('#video1 .anim-frame').forEach(f => f.classList.remove('active'));
+      document.getElementById('v1f' + frame).classList.add('active');
+
+      if (frame === 2) {
+        const checks = [
+          ['Fetching homepage...', 800],
+          ['Detecting privacy policy...', 1200],
+          ['Analyzing cookie consent...', 1800],
+          ['Scanning forms...', 2400],
+          ['Checking grievance officer...', 3000],
+        ];
+        const statusEl = document.getElementById('v1-status');
+        const checksEl = document.getElementById('v1-checks');
+        document.getElementById('v1-progress').style.animation = 'progressFill 3.5s ease-in-out forwards';
+
+        checks.forEach(([text, delay]) => {
+          setTimeout(() => {
+            statusEl.textContent = text;
+            const div = document.createElement('div');
+            div.className = 'anim-check';
+            div.innerHTML = `<span class="check">✓</span> ${text.replace('...', '')}`;
+            checksEl.appendChild(div);
+          }, delay);
+        });
+
+        setTimeout(() => showV1Frame(3), 4000);
+      }
+    }
+  } else if (id === 2) {
+    // Video 2: Issue detail animation
+    let frame = 1;
+    const interval = setInterval(() => {
+      frame++;
+      if (frame > 3) { frame = 1; }
+      document.querySelectorAll('#video2 .anim-frame').forEach(f => f.classList.remove('active'));
+      document.getElementById('v2f' + frame).classList.add('active');
+    }, 3500);
+    setTimeout(() => clearInterval(interval), 12000);
+  }
+}
+
+// ── Demo Scanner ──
+const API = window.location.origin;
+let demoPollTimer = null;
+
+async function runDemo() {
+  const url = document.getElementById('demoUrl').value.trim();
+  if (!url) return;
+
+  document.getElementById('demoResult').style.display = 'none';
+  document.getElementById('demoError').style.display = 'none';
+  document.getElementById('demoStatus').style.display = 'block';
+  document.getElementById('demoBtn').disabled = true;
+
+  try {
+    const resp = await fetch(`${API}/api/scan`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ url, language: 'hi' }),
+    });
+    if (!resp.ok) throw new Error('Failed to start scan');
+    const data = await resp.json();
+
+    demoPollTimer = setInterval(async () => {
+      try {
+        const r = await fetch(`${API}/api/scan/${data.scan_id}`);
+        const result = await r.json();
+        if (result.status === 'completed') {
+          clearInterval(demoPollTimer);
+          document.getElementById('demoStatus').style.display = 'none';
+          document.getElementById('demoBtn').disabled = false;
+          renderDemoResult(result);
+        } else if (result.status === 'failed') {
+          clearInterval(demoPollTimer);
+          document.getElementById('demoStatus').style.display = 'none';
+          document.getElementById('demoBtn').disabled = false;
+          showDemoError(result.error || 'Scan failed');
+        }
+      } catch(e) { console.error(e); }
+    }, 2000);
+  } catch(err) {
+    document.getElementById('demoStatus').style.display = 'none';
+    document.getElementById('demoBtn').disabled = false;
+    showDemoError(err.message);
+  }
+}
+
+function showDemoError(msg) {
+  const el = document.getElementById('demoError');
+  el.textContent = msg;
+  el.style.display = 'block';
+}
+
+function gradeColor(g) {
+  return { A:'#22c55e', B:'#eab308', C:'#f97316', D:'#ef4444' }[g] || '#888';
+}
+
+function renderDemoResult(r) {
+  const c = gradeColor(r.grade);
+  const el = document.getElementById('demoResult');
+  el.innerHTML = `
+    <div class="demo-score-card">
+      <div class="demo-score-big" style="color:${c}">${r.overall_score}<span class="demo-score-max"> / ${r.max_score}</span></div>
+      <div class="demo-grade-badge" style="background:${c}20;color:${c}">Grade ${r.grade} — ${r.badge}</div>
+    </div>
+    <div class="demo-cats">
+      ${(r.categories||[]).map(cat => {
+        const pct = cat.max_score > 0 ? cat.score/cat.max_score : 0;
+        const cc = pct >= 0.8 ? '#22c55e' : pct >= 0.5 ? '#eab308' : '#ef4444';
+        return `<div class="demo-cat">
+          <div class="demo-cat-name">${cat.name_hi || cat.name}</div>
+          <div class="demo-cat-score" style="color:${cc}">${cat.score}/${cat.max_score}</div>
+        </div>`;
+      }).join('')}
+    </div>
+    ${(r.issues||[]).length > 0 ? `
+    <div style="font-size:0.85rem;font-weight:700;margin-bottom:0.5rem">Issues Found (${r.issues.length}):</div>
+    <div class="demo-issues-preview">
+      ${r.issues.slice(0,8).map(i => `
+        <div class="demo-issue-item">
+          <span class="demo-sev demo-sev-${i.severity}">${i.severity}</span>
+          <span>${i.title_hi || i.title}</span>
+        </div>
+      `).join('')}
+      ${r.issues.length > 8 ? `<div style="text-align:center;padding:0.5rem;font-size:0.75rem;color:var(--text3)">+${r.issues.length-8} more issues</div>` : ''}
+    </div>` : ''}
+    <div class="demo-full-link">
+      <a href="/app#scan=${r.scan_id}" target="_blank">View Full Report with DPDP References →</a>
+    </div>
+  `;
+  el.style.display = 'block';
+}
+
+// ── Enquiry Form ──
+function submitEnquiry() {
+  const name = document.getElementById('enqName').value.trim();
+  const email = document.getElementById('enqEmail').value.trim();
+  const type = document.getElementById('enqType').value;
+  if (!name || !email || !type) { alert('Please fill required fields / कृपया आवश्यक फील्ड भरें'); return; }
+  document.getElementById('enquiryForm').style.display = 'none';
+  document.getElementById('formSuccess').style.display = 'block';
+  // In production: POST to /api/enquiry
+}
+
+// ── Mobile nav ──
+document.querySelectorAll('.nav-links a').forEach(a => {
+  a.addEventListener('click', () => document.querySelector('.nav-links').classList.remove('show'));
+});
+</script>
+
+<style>
+/* Mobile nav show */
+.nav-links.show {
+  display: flex !important; flex-direction: column;
+  position: absolute; top: 64px; left: 0; right: 0;
+  background: var(--bg2); padding: 1rem 2rem; gap: 1rem;
+  border-bottom: 1px solid var(--border);
+}
+</style>
+
+</body>
+</html>

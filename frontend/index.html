@@ -1,0 +1,1265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Web-DPS Lite — DPDP Compliance Scanner</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700&family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0a0e17;
+            --surface: #111827;
+            --surface2: #1a2234;
+            --border: #1e293b;
+            --text: #e2e8f0;
+            --text-dim: #94a3b8;
+            --accent: #3b82f6;
+            --accent-glow: rgba(59,130,246,0.15);
+            --green: #22c55e;
+            --yellow: #eab308;
+            --orange: #f97316;
+            --red: #ef4444;
+            --critical: #dc2626;
+            --font: 'DM Sans', sans-serif;
+            --font-hi: 'Noto Sans Devanagari', sans-serif;
+            --mono: 'JetBrains Mono', monospace;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: var(--font);
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(59,130,246,0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(59,130,246,0.03) 1px, transparent 1px);
+            background-size: 60px 60px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 2rem 1.5rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        header { text-align: center; padding: 3rem 0 2rem; }
+
+        .logo-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.75rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .logo-icon {
+            width: 44px; height: 44px;
+            background: linear-gradient(135deg, var(--accent), #6366f1);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+            box-shadow: 0 0 24px var(--accent-glow);
+        }
+
+        h1 { font-size: 1.75rem; font-weight: 700; letter-spacing: -0.5px; }
+        h1 span { color: var(--accent); }
+        .tagline { color: var(--text-dim); font-size: 0.95rem; margin-top: 0.4rem; }
+        .tagline-hi { font-family: var(--font-hi); color: var(--text-dim); font-size: 0.85rem; opacity: 0.7; margin-top: 0.25rem; }
+
+        .scan-area { max-width: 680px; margin: 2.5rem auto 0; }
+
+        .scan-form {
+            display: flex;
+            gap: 0;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            overflow: hidden;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .scan-form:focus-within {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-glow), 0 8px 32px rgba(0,0,0,0.3);
+        }
+
+        .scan-form input {
+            flex: 1; background: transparent; border: none;
+            padding: 1rem 1.25rem; font-size: 1rem; color: var(--text);
+            font-family: var(--mono); outline: none;
+        }
+
+        .scan-form input::placeholder { color: var(--text-dim); opacity: 0.5; }
+
+        .scan-btn {
+            background: var(--accent); color: white; border: none;
+            padding: 1rem 2rem; font-size: 0.95rem; font-weight: 600;
+            font-family: var(--font); cursor: pointer; transition: background 0.2s; white-space: nowrap;
+        }
+
+        .scan-btn:hover { background: #2563eb; }
+        .scan-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        .add-pages-toggle {
+            display: flex; align-items: center; gap: 0.5rem;
+            margin-top: 1rem; cursor: pointer; color: var(--text-dim);
+            font-size: 0.85rem; user-select: none; transition: color 0.2s;
+        }
+
+        .add-pages-toggle:hover { color: var(--accent); }
+        .add-pages-toggle .arrow { display: inline-block; transition: transform 0.2s; font-size: 0.7rem; }
+        .add-pages-toggle.open .arrow { transform: rotate(90deg); }
+        .add-pages-toggle .hint-hi { font-family: var(--font-hi); font-size: 0.75rem; opacity: 0.6; }
+
+        .additional-panel {
+            display: none; margin-top: 0.75rem;
+            background: var(--surface); border: 1px solid var(--border);
+            border-radius: 12px; padding: 1.25rem;
+            animation: slideDown 0.2s ease-out;
+        }
+
+        .additional-panel.open { display: block; }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .panel-subtitle {
+            font-size: 0.75rem; color: var(--text-dim); margin-bottom: 1rem; line-height: 1.5;
+        }
+
+        .panel-subtitle-hi { font-family: var(--font-hi); font-size: 0.7rem; color: var(--text-dim); opacity: 0.7; }
+
+        .url-row { display: flex; gap: 0.5rem; margin-bottom: 0.5rem; align-items: center; }
+
+        .url-row input[type="text"] {
+            flex: 1; background: var(--surface2); border: 1px solid var(--border);
+            border-radius: 8px; padding: 0.6rem 0.75rem; font-size: 0.85rem;
+            color: var(--text); font-family: var(--mono); outline: none; transition: border-color 0.2s;
+        }
+
+        .url-row input[type="text"]:focus { border-color: var(--accent); }
+        .url-row input[type="text"]::placeholder { color: var(--text-dim); opacity: 0.4; }
+
+        .url-row select {
+            background: var(--surface2); border: 1px solid var(--border); border-radius: 8px;
+            padding: 0.6rem 0.5rem; font-size: 0.8rem; color: var(--text);
+            font-family: var(--font); outline: none; cursor: pointer; min-width: 140px;
+        }
+
+        .url-row select option { background: var(--surface); }
+
+        .remove-url-btn {
+            background: none; border: none; color: var(--text-dim); cursor: pointer;
+            font-size: 1.1rem; padding: 0.3rem; border-radius: 6px;
+            transition: color 0.2s, background 0.2s; flex-shrink: 0;
+        }
+
+        .remove-url-btn:hover { color: var(--red); background: rgba(239,68,68,0.1); }
+
+        .add-url-btn {
+            background: var(--surface2); border: 1px dashed var(--border); border-radius: 8px;
+            padding: 0.5rem; color: var(--text-dim); cursor: pointer; font-size: 0.8rem;
+            font-family: var(--font); width: 100%; text-align: center;
+            transition: border-color 0.2s, color 0.2s; margin-top: 0.25rem;
+        }
+
+        .add-url-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+        .domain-hint {
+            font-size: 0.7rem; color: var(--text-dim); opacity: 0.6;
+            margin-top: 0.5rem; display: flex; align-items: center; gap: 0.3rem;
+        }
+
+        #status { text-align: center; margin-top: 2rem; display: none; }
+
+        .spinner {
+            width: 48px; height: 48px; border: 3px solid var(--border);
+            border-top-color: var(--accent); border-radius: 50%;
+            animation: spin 0.8s linear infinite; margin: 0 auto 1rem;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .status-text { color: var(--text-dim); font-size: 0.9rem; }
+        .status-text-hi { font-family: var(--font-hi); color: var(--text-dim); font-size: 0.8rem; opacity: 0.7; margin-top: 0.25rem; }
+
+        .error-box {
+            background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.3);
+            border-radius: 12px; padding: 1.25rem; margin-top: 2rem; text-align: center; display: none;
+        }
+
+        .error-box p { color: var(--red); }
+
+        #results { display: none; margin-top: 2.5rem; }
+
+        .score-card {
+            background: var(--surface); border: 1px solid var(--border);
+            border-radius: 16px; padding: 2rem; text-align: center; margin-bottom: 2rem;
+        }
+
+        .score-ring-wrap { display: inline-block; position: relative; width: 160px; height: 160px; margin-bottom: 1rem; }
+        .score-ring { transform: rotate(-90deg); }
+        .score-ring-bg { fill: none; stroke: var(--border); stroke-width: 8; }
+        .score-ring-fill { fill: none; stroke-width: 8; stroke-linecap: round; transition: stroke-dashoffset 1.2s ease-out, stroke 0.3s; }
+
+        .score-number {
+            position: absolute; inset: 0; display: flex;
+            flex-direction: column; align-items: center; justify-content: center;
+        }
+
+        .score-number .val { font-size: 2.5rem; font-weight: 700; line-height: 1; }
+        .score-number .max { font-size: 0.9rem; color: var(--text-dim); margin-top: 2px; }
+
+        .grade-badge {
+            display: inline-block; padding: 0.5rem 1.5rem; border-radius: 999px;
+            font-weight: 700; font-size: 1rem; margin-top: 0.5rem;
+        }
+
+        .website-url { font-family: var(--mono); font-size: 0.85rem; color: var(--text-dim); margin-top: 0.75rem; }
+        .scan-date { font-size: 0.8rem; color: var(--text-dim); opacity: 0.6; margin-top: 0.25rem; }
+
+        .categories {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 1rem; margin-bottom: 2rem;
+        }
+
+        .cat-card {
+            background: var(--surface); border: 1px solid var(--border);
+            border-radius: 12px; padding: 1.25rem; text-align: center;
+        }
+
+        .cat-name { font-size: 0.8rem; color: var(--text-dim); margin-bottom: 0.5rem; font-weight: 500; }
+        .cat-name-hi { font-family: var(--font-hi); font-size: 0.7rem; color: var(--text-dim); opacity: 0.6; }
+        .cat-score { font-size: 1.5rem; font-weight: 700; }
+        .cat-max { font-size: 0.8rem; color: var(--text-dim); }
+
+        .cat-bar { width: 100%; height: 4px; background: var(--border); border-radius: 2px; margin-top: 0.75rem; overflow: hidden; }
+        .cat-bar-fill { height: 100%; border-radius: 2px; transition: width 1s ease-out; }
+
+        .section-title { font-size: 1.1rem; font-weight: 700; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem; }
+        .section-title-hi { font-family: var(--font-hi); font-size: 0.85rem; color: var(--text-dim); font-weight: 400; }
+
+        .issue-card {
+            background: var(--surface); border: 1px solid var(--border);
+            border-radius: 12px; padding: 1.25rem; margin-bottom: 0.75rem; border-left: 3px solid transparent;
+        }
+
+        .issue-card[data-severity="CRITICAL"] { border-left-color: var(--critical); }
+        .issue-card[data-severity="HIGH"] { border-left-color: var(--red); }
+        .issue-card[data-severity="MEDIUM"] { border-left-color: var(--orange); }
+        .issue-card[data-severity="LOW"] { border-left-color: var(--yellow); }
+
+        .issue-header { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.5rem; }
+
+        .severity-tag {
+            font-size: 0.65rem; font-weight: 700; padding: 0.2rem 0.5rem;
+            border-radius: 4px; text-transform: uppercase; letter-spacing: 0.5px; flex-shrink: 0;
+        }
+
+        .severity-tag.CRITICAL { background: rgba(220,38,38,0.2); color: var(--critical); }
+        .severity-tag.HIGH { background: rgba(239,68,68,0.15); color: var(--red); }
+        .severity-tag.MEDIUM { background: rgba(249,115,22,0.15); color: var(--orange); }
+        .severity-tag.LOW { background: rgba(234,179,8,0.15); color: var(--yellow); }
+
+        .issue-title { font-weight: 600; font-size: 0.95rem; }
+        .issue-title-hi { font-family: var(--font-hi); font-size: 0.85rem; color: var(--text-dim); margin-top: 0.15rem; }
+        .issue-desc { font-size: 0.85rem; color: var(--text-dim); margin-bottom: 0.75rem; line-height: 1.5; }
+
+        .fix-box { background: var(--surface2); border-radius: 8px; padding: 0.75rem 1rem; }
+        .fix-label { font-size: 0.7rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; color: var(--green); margin-bottom: 0.3rem; }
+        .fix-text { font-size: 0.85rem; line-height: 1.5; }
+        .fix-text-hi { font-family: var(--font-hi); font-size: 0.8rem; color: var(--text-dim); margin-top: 0.2rem; }
+
+        /* Enhanced issue context */
+        .issue-context { margin-bottom: 0.75rem; }
+
+        .issue-ctx-row {
+            display: flex; gap: 0.5rem; margin-bottom: 0.4rem;
+            font-size: 0.82rem; line-height: 1.5;
+        }
+
+        .issue-ctx-label {
+            flex-shrink: 0; font-size: 0.65rem; font-weight: 700;
+            text-transform: uppercase; letter-spacing: 0.3px;
+            padding: 0.15rem 0.4rem; border-radius: 4px;
+            height: fit-content; margin-top: 2px;
+        }
+
+        .ctx-exists .issue-ctx-label { background: rgba(239,68,68,0.1); color: var(--red); }
+        .ctx-missing .issue-ctx-label { background: rgba(249,115,22,0.1); color: var(--orange); }
+
+        .issue-ctx-text { color: var(--text-dim); }
+        .issue-ctx-text-hi { font-family: var(--font-hi); font-size: 0.75rem; color: var(--text-dim); opacity: 0.7; }
+
+        .issue-example {
+            background: var(--bg); border: 1px solid var(--border); border-radius: 8px;
+            padding: 0.75rem 1rem; margin-bottom: 0.75rem; position: relative;
+        }
+
+        .issue-example-label {
+            position: absolute; top: -8px; left: 12px;
+            font-size: 0.6rem; font-weight: 700; text-transform: uppercase;
+            letter-spacing: 0.3px; padding: 0.1rem 0.4rem; border-radius: 3px;
+            background: rgba(34,197,94,0.15); color: var(--green);
+        }
+
+        .issue-example pre {
+            font-family: var(--mono); font-size: 0.75rem; color: var(--text-dim);
+            white-space: pre-wrap; word-break: break-word; line-height: 1.6;
+            margin: 0;
+        }
+
+        .issue-dpdp {
+            display: flex; gap: 0.5rem; align-items: flex-start;
+            padding: 0.6rem 0.75rem; background: rgba(59,130,246,0.05);
+            border: 1px solid rgba(59,130,246,0.12); border-radius: 8px;
+            margin-bottom: 0.75rem;
+        }
+
+        .dpdp-icon { font-size: 1rem; flex-shrink: 0; margin-top: 1px; }
+
+        .dpdp-section-tag {
+            font-size: 0.7rem; font-weight: 700; color: var(--accent);
+            background: rgba(59,130,246,0.12); padding: 0.15rem 0.4rem;
+            border-radius: 4px; flex-shrink: 0;
+        }
+
+        .dpdp-title { font-size: 0.8rem; font-weight: 600; }
+        .dpdp-title-hi { font-family: var(--font-hi); font-size: 0.72rem; color: var(--text-dim); }
+        .dpdp-summary { font-size: 0.75rem; color: var(--text-dim); line-height: 1.5; margin-top: 0.2rem; }
+        .dpdp-summary-hi { font-family: var(--font-hi); font-size: 0.7rem; color: var(--text-dim); opacity: 0.7; }
+
+        .quick-wins {
+            background: var(--surface); border: 1px solid var(--border);
+            border-radius: 12px; padding: 1.5rem; margin-top: 2rem;
+        }
+
+        .qw-item {
+            display: flex; gap: 0.75rem; align-items: flex-start;
+            padding: 0.6rem 0; border-bottom: 1px solid var(--border);
+        }
+
+        .qw-item:last-child { border-bottom: none; }
+
+        .qw-num {
+            width: 24px; height: 24px; background: var(--accent-glow); color: var(--accent);
+            border-radius: 6px; display: flex; align-items: center; justify-content: center;
+            font-size: 0.75rem; font-weight: 700; flex-shrink: 0;
+        }
+
+        .qw-text { font-size: 0.85rem; line-height: 1.5; }
+        .qw-text-hi { font-family: var(--font-hi); font-size: 0.8rem; color: var(--text-dim); }
+
+        .pages-scanned {
+            margin-top: 2rem; padding: 1rem 1.25rem;
+            background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+        }
+
+        .page-entry {
+            display: flex; align-items: center; gap: 0.5rem;
+            padding: 0.35rem 0; font-family: var(--mono); font-size: 0.8rem;
+            color: var(--text-dim); word-break: break-all;
+        }
+
+        .page-entry::before { content: '→ '; color: var(--accent); flex-shrink: 0; }
+
+        .page-label {
+            font-family: var(--font); font-size: 0.6rem; font-weight: 700;
+            padding: 0.15rem 0.4rem; border-radius: 4px; flex-shrink: 0;
+            text-transform: uppercase; letter-spacing: 0.3px;
+        }
+
+        .page-label.auto { background: rgba(148,163,184,0.15); color: var(--text-dim); }
+        .page-label.user { background: rgba(59,130,246,0.15); color: var(--accent); }
+
+        /* LLM Consent Section */
+        .llm-consent-section {
+            max-width: 680px; margin: 1.25rem auto 0;
+        }
+
+        .llm-toggle-row {
+            display: flex; align-items: center; gap: 0.75rem;
+            padding: 1rem 1.25rem;
+            background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+            cursor: pointer; user-select: none; transition: border-color 0.2s;
+        }
+
+        .llm-toggle-row:hover { border-color: rgba(168,85,247,0.4); }
+        .llm-toggle-row.active { border-color: rgba(168,85,247,0.6); background: rgba(168,85,247,0.05); }
+
+        .llm-toggle-switch {
+            width: 44px; height: 24px;
+            background: var(--border); border-radius: 12px;
+            position: relative; transition: background 0.2s; flex-shrink: 0;
+        }
+
+        .llm-toggle-switch::after {
+            content: ''; position: absolute; top: 3px; left: 3px;
+            width: 18px; height: 18px; background: var(--text-dim);
+            border-radius: 50%; transition: transform 0.2s, background 0.2s;
+        }
+
+        .llm-toggle-row.active .llm-toggle-switch { background: rgba(168,85,247,0.5); }
+        .llm-toggle-row.active .llm-toggle-switch::after { transform: translateX(20px); background: #a855f7; }
+
+        .llm-toggle-label { flex: 1; }
+        .llm-toggle-label .label-main { font-size: 0.85rem; font-weight: 600; }
+        .llm-toggle-label .label-sub { font-size: 0.75rem; color: var(--text-dim); margin-top: 0.15rem; }
+        .llm-toggle-label .label-hi { font-family: var(--font-hi); font-size: 0.7rem; color: var(--text-dim); opacity: 0.7; }
+        .llm-badge { font-size: 0.6rem; font-weight: 700; padding: 0.2rem 0.5rem; border-radius: 4px; background: rgba(168,85,247,0.15); color: #a855f7; text-transform: uppercase; letter-spacing: 0.5px; }
+
+        .llm-disclaimer-box {
+            display: none; margin-top: 0.5rem; padding: 1rem 1.25rem;
+            background: rgba(234,179,8,0.05); border: 1px solid rgba(234,179,8,0.25);
+            border-radius: 10px; animation: slideDown 0.2s ease-out;
+        }
+
+        .llm-disclaimer-box.show { display: block; }
+
+        .llm-disclaimer-icon { font-size: 1.2rem; margin-bottom: 0.5rem; }
+
+        .llm-disclaimer-title {
+            font-size: 0.85rem; font-weight: 700; color: var(--yellow); margin-bottom: 0.5rem;
+        }
+
+        .llm-disclaimer-text {
+            font-size: 0.78rem; color: var(--text-dim); line-height: 1.6; margin-bottom: 0.75rem;
+        }
+
+        .llm-disclaimer-text-hi {
+            font-family: var(--font-hi); font-size: 0.75rem; color: var(--text-dim);
+            opacity: 0.8; line-height: 1.6; margin-bottom: 0.75rem;
+        }
+
+        .llm-consent-check {
+            display: flex; align-items: flex-start; gap: 0.5rem;
+            padding: 0.6rem 0.75rem; background: var(--surface); border-radius: 8px; cursor: pointer;
+        }
+
+        .llm-consent-check input[type="checkbox"] {
+            margin-top: 3px; accent-color: #a855f7; cursor: pointer; flex-shrink: 0;
+            width: 16px; height: 16px;
+        }
+
+        .llm-consent-check label {
+            font-size: 0.78rem; cursor: pointer; line-height: 1.5; color: var(--text);
+        }
+
+        .llm-consent-check .label-hi {
+            font-family: var(--font-hi); font-size: 0.72rem; color: var(--text-dim);
+            display: block; margin-top: 0.15rem;
+        }
+
+        .llm-data-note {
+            margin-top: 0.5rem; font-size: 0.7rem; color: var(--text-dim); opacity: 0.7;
+            display: flex; align-items: center; gap: 0.3rem;
+        }
+
+        /* LLM Analysis Results */
+        .llm-section {
+            margin-top: 2rem; border: 1px solid rgba(168,85,247,0.3);
+            border-radius: 14px; overflow: hidden;
+        }
+
+        .llm-section-header {
+            background: rgba(168,85,247,0.08); padding: 1rem 1.25rem;
+            display: flex; align-items: center; gap: 0.75rem;
+            border-bottom: 1px solid rgba(168,85,247,0.15);
+        }
+
+        .llm-section-header .llm-icon { font-size: 1.2rem; }
+        .llm-section-header .llm-title { font-size: 1rem; font-weight: 700; }
+        .llm-section-header .llm-model-tag {
+            font-size: 0.6rem; font-weight: 600; padding: 0.2rem 0.5rem;
+            border-radius: 4px; background: rgba(168,85,247,0.15); color: #a855f7;
+            text-transform: uppercase; letter-spacing: 0.5px; margin-left: auto;
+        }
+
+        .llm-section-body { padding: 1.25rem; background: var(--surface); }
+
+        .llm-summary {
+            font-size: 0.9rem; line-height: 1.6; margin-bottom: 1rem;
+            padding-bottom: 1rem; border-bottom: 1px solid var(--border);
+        }
+
+        .llm-summary-hi {
+            font-family: var(--font-hi); font-size: 0.82rem; color: var(--text-dim);
+            margin-top: 0.3rem; line-height: 1.6;
+        }
+
+        .llm-risk {
+            padding: 0.75rem 1rem; border-radius: 8px; margin-bottom: 1.25rem;
+            background: rgba(249,115,22,0.06); border: 1px solid rgba(249,115,22,0.15);
+        }
+
+        .llm-risk-label {
+            font-size: 0.7rem; font-weight: 700; text-transform: uppercase;
+            letter-spacing: 0.5px; color: var(--orange); margin-bottom: 0.3rem;
+        }
+
+        .llm-risk-text { font-size: 0.85rem; line-height: 1.5; }
+        .llm-risk-text-hi { font-family: var(--font-hi); font-size: 0.78rem; color: var(--text-dim); margin-top: 0.2rem; }
+
+        .llm-rec-card {
+            background: var(--surface2); border-radius: 10px; padding: 1rem 1.25rem;
+            margin-bottom: 0.75rem; border-left: 3px solid #a855f7;
+        }
+
+        .llm-rec-header { display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.4rem; }
+
+        .llm-rec-priority {
+            font-size: 0.6rem; font-weight: 700; padding: 0.15rem 0.4rem;
+            border-radius: 4px; text-transform: uppercase; letter-spacing: 0.3px;
+        }
+
+        .llm-rec-priority.IMMEDIATE { background: rgba(239,68,68,0.15); color: var(--red); }
+        .llm-rec-priority.SHORT_TERM { background: rgba(234,179,8,0.15); color: var(--yellow); }
+        .llm-rec-priority.LONG_TERM { background: rgba(34,197,94,0.15); color: var(--green); }
+
+        .llm-rec-title { font-weight: 600; font-size: 0.9rem; }
+        .llm-rec-title-hi { font-family: var(--font-hi); font-size: 0.8rem; color: var(--text-dim); margin-top: 0.1rem; }
+        .llm-rec-detail { font-size: 0.82rem; color: var(--text-dim); line-height: 1.5; margin-top: 0.4rem; }
+        .llm-rec-detail-hi { font-family: var(--font-hi); font-size: 0.75rem; color: var(--text-dim); opacity: 0.8; margin-top: 0.15rem; }
+        .llm-rec-effort { font-size: 0.7rem; color: var(--accent); margin-top: 0.4rem; font-weight: 500; }
+
+        .llm-roadmap {
+            margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--border);
+        }
+
+        .llm-roadmap-title { font-size: 0.9rem; font-weight: 700; margin-bottom: 0.75rem; }
+
+        .llm-roadmap-step {
+            display: flex; gap: 0.75rem; align-items: flex-start; padding: 0.5rem 0;
+        }
+
+        .llm-step-num {
+            width: 22px; height: 22px; background: rgba(168,85,247,0.15); color: #a855f7;
+            border-radius: 50%; display: flex; align-items: center; justify-content: center;
+            font-size: 0.7rem; font-weight: 700; flex-shrink: 0;
+        }
+
+        .llm-step-text { font-size: 0.82rem; line-height: 1.5; }
+        .llm-step-text-hi { font-family: var(--font-hi); font-size: 0.75rem; color: var(--text-dim); }
+
+        .llm-footer-disclaimer {
+            margin-top: 1rem; padding: 0.75rem 1rem;
+            background: rgba(234,179,8,0.04); border: 1px solid rgba(234,179,8,0.12);
+            border-radius: 8px; font-size: 0.7rem; color: var(--text-dim);
+            line-height: 1.5;
+        }
+
+        .llm-footer-disclaimer-hi {
+            font-family: var(--font-hi); font-size: 0.65rem; color: var(--text-dim);
+            opacity: 0.7; margin-top: 0.3rem; line-height: 1.5;
+        }
+
+        /* Search past scans */
+        .search-section {
+            max-width: 680px; margin: 1.5rem auto 0;
+        }
+
+        .search-toggle {
+            display: flex; align-items: center; gap: 0.5rem;
+            cursor: pointer; color: var(--text-dim); font-size: 0.85rem;
+            user-select: none; transition: color 0.2s;
+        }
+
+        .search-toggle:hover { color: var(--accent); }
+        .search-toggle .arrow { display: inline-block; transition: transform 0.2s; font-size: 0.7rem; }
+        .search-toggle.open .arrow { transform: rotate(90deg); }
+
+        .search-panel {
+            display: none; margin-top: 0.75rem;
+            background: var(--surface); border: 1px solid var(--border);
+            border-radius: 12px; padding: 1rem 1.25rem;
+            animation: slideDown 0.2s ease-out;
+        }
+
+        .search-panel.open { display: block; }
+
+        .search-bar {
+            display: flex; gap: 0.5rem; margin-bottom: 0.75rem;
+        }
+
+        .search-bar input {
+            flex: 1; background: var(--surface2); border: 1px solid var(--border);
+            border-radius: 8px; padding: 0.6rem 0.75rem; font-size: 0.85rem;
+            color: var(--text); font-family: var(--mono); outline: none;
+        }
+
+        .search-bar input:focus { border-color: var(--accent); }
+
+        .search-bar button {
+            background: var(--accent); color: white; border: none;
+            border-radius: 8px; padding: 0.6rem 1.25rem; font-size: 0.85rem;
+            font-weight: 600; cursor: pointer; white-space: nowrap;
+        }
+
+        .search-results-list { max-height: 300px; overflow-y: auto; }
+
+        .search-result-item {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 0.6rem 0; border-bottom: 1px solid var(--border);
+            font-size: 0.82rem; cursor: pointer; transition: background 0.1s;
+            border-radius: 6px; padding-left: 0.5rem; padding-right: 0.5rem;
+        }
+
+        .search-result-item:hover { background: var(--surface2); }
+        .search-result-item:last-child { border-bottom: none; }
+
+        .sr-domain { font-family: var(--mono); color: var(--text); font-weight: 500; }
+
+        .sr-meta {
+            display: flex; gap: 0.75rem; align-items: center; font-size: 0.75rem; color: var(--text-dim);
+        }
+
+        .sr-grade {
+            font-weight: 700; padding: 0.1rem 0.4rem; border-radius: 4px; font-size: 0.65rem;
+        }
+
+        .sr-grade-A { background: rgba(34,197,94,0.15); color: var(--green); }
+        .sr-grade-B { background: rgba(234,179,8,0.15); color: var(--yellow); }
+        .sr-grade-C { background: rgba(249,115,22,0.15); color: var(--orange); }
+        .sr-grade-D { background: rgba(239,68,68,0.15); color: var(--red); }
+
+        .search-empty { text-align: center; padding: 1.5rem; color: var(--text-dim); font-size: 0.82rem; }
+
+        /* Report download & record ID */
+        .report-actions {
+            display: flex; gap: 0.75rem; justify-content: center;
+            margin-top: 1rem; flex-wrap: wrap;
+        }
+
+        .report-btn {
+            display: inline-flex; align-items: center; gap: 0.4rem;
+            padding: 0.6rem 1.25rem; border-radius: 8px; font-size: 0.82rem;
+            font-weight: 600; cursor: pointer; border: none; transition: background 0.2s;
+        }
+
+        .report-btn-hindi { background: rgba(249,115,22,0.15); color: var(--orange); }
+        .report-btn-hindi:hover { background: rgba(249,115,22,0.25); }
+
+        .record-id-box {
+            text-align: center; margin-top: 0.75rem;
+            font-family: var(--mono); font-size: 0.72rem; color: var(--text-dim); opacity: 0.7;
+        }
+
+        footer { text-align: center; padding: 3rem 0 2rem; font-size: 0.8rem; color: var(--text-dim); opacity: 0.5; }
+
+        @media (max-width: 600px) {
+            .container { padding: 1rem; }
+            h1 { font-size: 1.4rem; }
+            .scan-form { flex-direction: column; border-radius: 12px; }
+            .scan-btn { border-radius: 0 0 12px 12px; }
+            .categories { grid-template-columns: repeat(2, 1fr); }
+            .url-row { flex-wrap: wrap; }
+            .url-row select { min-width: 100%; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo-row">
+                <div class="logo-icon">🛡️</div>
+                <h1>Web-DPS <span>Lite</span></h1>
+            </div>
+            <p class="tagline">DPDP Compliance Scanner for SMB Websites</p>
+            <p class="tagline-hi">SMB वेबसाइटों के लिए DPDP अनुपालन स्कैनर</p>
+        </header>
+
+        <div class="scan-area">
+            <form class="scan-form" id="scanForm" onsubmit="startScan(event)">
+                <input type="text" id="urlInput" placeholder="Enter website URL  (e.g. example.com)" required autocomplete="url" />
+                <button type="submit" class="scan-btn" id="scanBtn">Scan Now</button>
+            </form>
+
+            <div class="add-pages-toggle" id="addPagesToggle" onclick="toggleAdditionalPanel()">
+                <span class="arrow">▶</span>
+                <span>Add specific pages to scan</span>
+                <span class="hint-hi">— स्कैन के लिए विशिष्ट पेज जोड़ें</span>
+            </div>
+
+            <div class="additional-panel" id="additionalPanel">
+                <div class="panel-subtitle">
+                    Specify exact pages for more accurate &amp; defensible results. Auto-detection still runs for any category you leave blank.
+                    <div class="panel-subtitle-hi">अधिक सटीक और बचाव योग्य परिणामों के लिए सटीक पेज निर्दिष्ट करें। जो श्रेणी खाली छोड़ेंगे उसके लिए ऑटो-डिटेक्शन चलेगा।</div>
+                </div>
+                <div id="urlRows"></div>
+                <button type="button" class="add-url-btn" onclick="addUrlRow()">+ Add Page</button>
+                <div class="domain-hint">
+                    <span class="lock">🔒</span>
+                    <span>All URLs must belong to the same domain as the homepage</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- LLM Analysis Consent -->
+        <div class="llm-consent-section">
+            <div class="llm-toggle-row" id="llmToggleRow" onclick="toggleLLM()">
+                <div class="llm-toggle-switch" id="llmSwitch"></div>
+                <div class="llm-toggle-label">
+                    <div class="label-main">Enable AI-Powered Analysis</div>
+                    <div class="label-sub">Get expert recommendations using Llama 3.3 70B</div>
+                    <div class="label-hi">AI-संचालित विश्लेषण सक्षम करें — Llama 3.3 70B का उपयोग करके विशेषज्ञ सिफारिशें</div>
+                </div>
+                <span class="llm-badge">Optional</span>
+            </div>
+
+            <div class="llm-disclaimer-box" id="llmDisclaimer">
+                <div class="llm-disclaimer-icon">⚠️</div>
+                <div class="llm-disclaimer-title">Data Sharing Disclaimer / डेटा साझाकरण अस्वीकरण</div>
+                <div class="llm-disclaimer-text">
+                    When AI analysis is enabled, a <strong>sanitized summary</strong> of your scan results
+                    (scores, issue categories, and check outcomes) will be sent to <strong>Groq's servers</strong>
+                    for processing by the Llama 3.3 70B language model. No raw website HTML, personal data,
+                    email addresses, phone numbers, or identifying information is transmitted.
+                    <br><br>
+                    <strong>Important:</strong> Sending scan data to a third-party LLM service may itself
+                    constitute processing of data that could fall under DPDP Act provisions. We are disclosing
+                    this transparently because, as a DPDP compliance tool, we practice what we preach.
+                    AI-generated recommendations are <strong>advisory only</strong> and should not be treated
+                    as legal counsel.
+                </div>
+                <div class="llm-disclaimer-text-hi">
+                    जब AI विश्लेषण सक्षम होता है, तो आपके स्कैन परिणामों का एक <strong>सैनिटाइज्ड सारांश</strong>
+                    (स्कोर, समस्या श्रेणियां, और जांच परिणाम) Llama 3.3 70B भाषा मॉडल द्वारा प्रोसेसिंग के लिए
+                    <strong>Groq के सर्वर</strong> पर भेजा जाएगा। कोई कच्चा HTML, व्यक्तिगत डेटा, ईमेल, फोन नंबर,
+                    या पहचान योग्य जानकारी प्रेषित नहीं की जाती।
+                    <br><br>
+                    <strong>महत्वपूर्ण:</strong> तृतीय-पक्ष LLM सेवा को स्कैन डेटा भेजना स्वयं DPDP अधिनियम
+                    के प्रावधानों के अंतर्गत आ सकता है। हम इसे पारदर्शी रूप से प्रकट कर रहे हैं क्योंकि
+                    DPDP अनुपालन उपकरण के रूप में हम वही अभ्यास करते हैं जो हम सिखाते हैं।
+                    AI-जनित सिफारिशें <strong>केवल सलाहकारी</strong> हैं।
+                </div>
+
+                <div class="llm-consent-check">
+                    <input type="checkbox" id="llmConsentCheckbox" onchange="updateConsentState()">
+                    <label for="llmConsentCheckbox">
+                        I understand and consent to my scan data being processed by a third-party AI service (Groq/Llama 3.3 70B) for generating compliance recommendations.
+                        <span class="label-hi">मैं समझता/समझती हूँ और अनुपालन सिफारिशें उत्पन्न करने के लिए तृतीय-पक्ष AI सेवा (Groq/Llama 3.3 70B) द्वारा अपने स्कैन डेटा के प्रसंस्करण के लिए सहमति देता/देती हूँ।</span>
+                    </label>
+                </div>
+
+                <div class="llm-data-note">
+                    <span>🔒</span>
+                    <span>Only scores &amp; issue categories are shared — no raw HTML, PII, or website content</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Search past scans -->
+        <div class="search-section">
+            <div class="search-toggle" id="searchToggle" onclick="toggleSearchPanel()">
+                <span class="arrow">▶</span>
+                <span>Search past scans</span>
+                <span style="font-family:var(--font-hi);font-size:0.75rem;opacity:0.6">— पिछले स्कैन खोजें</span>
+            </div>
+
+            <div class="search-panel" id="searchPanel">
+                <div class="search-bar">
+                    <input type="text" id="searchInput" placeholder="Search by domain or URL…" onkeydown="if(event.key==='Enter')searchPastScans()"/>
+                    <button onclick="searchPastScans()">Search</button>
+                </div>
+                <div id="searchResults" class="search-results-list"></div>
+            </div>
+        </div>
+
+        <div id="status">
+            <div class="spinner"></div>
+            <p class="status-text" id="statusText">Scanning website…</p>
+            <p class="status-text-hi" id="statusTextHi">वेबसाइट स्कैन हो रही है…</p>
+        </div>
+
+        <div class="error-box" id="errorBox"><p id="errorText"></p></div>
+        <div id="results"></div>
+        <footer>Web-DPS Lite v1.0 — Built for DPDP Act compliance</footer>
+    </div>
+
+    <script>
+        const API = window.location.origin;
+        let pollTimer = null;
+        let urlRowCount = 0;
+        let llmEnabled = false;
+        let llmConsentGiven = false;
+
+        // Check if LLM is available on the server
+        fetch(`${API}/api/health`).then(r => r.json()).then(data => {
+            if (!data.llm_available) {
+                const section = document.querySelector('.llm-consent-section');
+                if (section) {
+                    section.querySelector('.label-sub').textContent = 'Not available — GROQ_API_KEY not configured on server';
+                    section.style.opacity = '0.5';
+                    section.style.pointerEvents = 'none';
+                }
+            }
+        }).catch(() => {});
+
+        function toggleLLM() {
+            llmEnabled = !llmEnabled;
+            const row = document.getElementById('llmToggleRow');
+            const disclaimer = document.getElementById('llmDisclaimer');
+
+            if (llmEnabled) {
+                row.classList.add('active');
+                disclaimer.classList.add('show');
+            } else {
+                row.classList.remove('active');
+                disclaimer.classList.remove('show');
+                // Reset consent when disabling
+                document.getElementById('llmConsentCheckbox').checked = false;
+                llmConsentGiven = false;
+            }
+        }
+
+        function updateConsentState() {
+            llmConsentGiven = document.getElementById('llmConsentCheckbox').checked;
+        }
+
+        let currentScanId = null;
+        let currentRecordId = null;
+
+        function toggleSearchPanel() {
+            const panel = document.getElementById('searchPanel');
+            const toggle = document.getElementById('searchToggle');
+            const isOpen = panel.classList.contains('open');
+            if (isOpen) { panel.classList.remove('open'); toggle.classList.remove('open'); }
+            else { panel.classList.add('open'); toggle.classList.add('open'); }
+        }
+
+        async function searchPastScans() {
+            const q = document.getElementById('searchInput').value.trim();
+            const container = document.getElementById('searchResults');
+            if (!q) { container.innerHTML = '<div class="search-empty">Enter a domain or URL to search</div>'; return; }
+
+            container.innerHTML = '<div class="search-empty">Searching…</div>';
+            try {
+                const r = await fetch(`${API}/api/search?q=${encodeURIComponent(q)}&limit=15`);
+                const data = await r.json();
+                if (!data.db_available) {
+                    container.innerHTML = '<div class="search-empty">Database not available. Scans are stored in-memory only.</div>';
+                    return;
+                }
+                if (data.results.length === 0) {
+                    container.innerHTML = `<div class="search-empty">No past scans found for "${q}"</div>`;
+                    return;
+                }
+                container.innerHTML = data.results.map(s => `
+                    <div class="search-result-item" onclick="loadPastScan('${s.scan_id}')">
+                        <div>
+                            <div class="sr-domain">${s.domain}</div>
+                            <div style="font-size:0.7rem;color:var(--text-dim);margin-top:2px">${s.website_url}</div>
+                        </div>
+                        <div class="sr-meta">
+                            <span>${s.overall_score}/${s.max_score}</span>
+                            <span class="sr-grade sr-grade-${s.grade}">${s.grade}</span>
+                            <span>${new Date(s.created_at).toLocaleDateString('hi-IN')}</span>
+                            ${s.llm_enabled ? '<span style="font-size:0.6rem;background:rgba(168,85,247,0.15);color:#a855f7;padding:0.1rem 0.3rem;border-radius:3px">AI</span>' : ''}
+                        </div>
+                    </div>
+                `).join('');
+            } catch(err) {
+                container.innerHTML = `<div class="search-empty">Search failed: ${err.message}</div>`;
+            }
+        }
+
+        async function loadPastScan(scanId) {
+            try {
+                const r = await fetch(`${API}/api/scan/${scanId}`);
+                if (!r.ok) throw new Error('Scan not found');
+                const result = await r.json();
+                if (result.status === 'completed') {
+                    document.getElementById('searchPanel').classList.remove('open');
+                    document.getElementById('searchToggle').classList.remove('open');
+                    renderResults(result);
+                }
+            } catch(err) { showError(err.message); }
+        }
+
+        function downloadHindiReport() {
+            if (!currentScanId) return;
+            window.open(`${API}/api/report/${currentScanId}/hindi`, '_blank');
+        }
+
+        function toggleAdditionalPanel() {
+            const panel = document.getElementById('additionalPanel');
+            const toggle = document.getElementById('addPagesToggle');
+            const isOpen = panel.classList.contains('open');
+            if (isOpen) {
+                panel.classList.remove('open');
+                toggle.classList.remove('open');
+            } else {
+                panel.classList.add('open');
+                toggle.classList.add('open');
+                if (urlRowCount === 0) addUrlRow();
+            }
+        }
+
+        function addUrlRow() {
+            if (urlRowCount >= 10) return;
+            const container = document.getElementById('urlRows');
+            const id = urlRowCount++;
+            const row = document.createElement('div');
+            row.className = 'url-row';
+            row.id = `url-row-${id}`;
+            row.innerHTML = `
+                <input type="text" placeholder="/privacy-policy or full URL" data-role="url" />
+                <select data-role="label">
+                    <option value="">Auto-detect</option>
+                    <option value="privacy_policy">Privacy Policy</option>
+                    <option value="contact">Contact / Grievance</option>
+                    <option value="form">Form Page</option>
+                </select>
+                <button type="button" class="remove-url-btn" onclick="removeUrlRow('url-row-${id}')" title="Remove">✕</button>
+            `;
+            container.appendChild(row);
+        }
+
+        function removeUrlRow(rowId) {
+            const row = document.getElementById(rowId);
+            if (row) row.remove();
+        }
+
+        function getAdditionalUrls() {
+            const rows = document.querySelectorAll('.url-row');
+            const homepage = document.getElementById('urlInput').value.trim();
+            const urls = [];
+
+            rows.forEach(row => {
+                const urlInput = row.querySelector('[data-role="url"]');
+                const labelSelect = row.querySelector('[data-role="label"]');
+                let url = (urlInput?.value || '').trim();
+                const label = labelSelect?.value || '';
+                if (!url) return;
+
+                // Resolve relative paths
+                if (url.startsWith('/')) {
+                    let base = homepage;
+                    if (!base.startsWith('http')) base = 'https://' + base;
+                    try {
+                        const parsed = new URL(base);
+                        url = `${parsed.origin}${url}`;
+                    } catch(e) {
+                        url = base.replace(/\/+$/, '') + url;
+                    }
+                }
+
+                urls.push({ url, label });
+            });
+
+            return urls;
+        }
+
+        async function startScan(e) {
+            e.preventDefault();
+            const url = document.getElementById('urlInput').value.trim();
+            if (!url) return;
+
+            // Validate LLM consent if enabled
+            if (llmEnabled && !llmConsentGiven) {
+                showError('Please check the consent box to enable AI analysis, or disable the AI toggle to proceed without it.');
+                return;
+            }
+
+            const additional_urls = getAdditionalUrls();
+
+            document.getElementById('results').style.display = 'none';
+            document.getElementById('results').innerHTML = '';
+            document.getElementById('errorBox').style.display = 'none';
+            document.getElementById('status').style.display = 'block';
+            document.getElementById('scanBtn').disabled = true;
+
+            const totalPages = 1 + additional_urls.length;
+            const steps = [
+                ['Fetching homepage…', 'होमपेज लोड हो रहा है…'],
+                [`Scanning ${totalPages} page${totalPages > 1 ? 's' : ''}…`, `${totalPages} पेज स्कैन हो रहे हैं…`],
+                ['Analyzing privacy policy…', 'प्राइवेसी पॉलिसी का विश्लेषण…'],
+                ['Checking forms & cookie consent…', 'फॉर्म और कुकी कंसेंट की जांच…'],
+                ['Generating report…', 'रिपोर्ट तैयार हो रही है…'],
+            ];
+            if (llmEnabled) {
+                steps.push(['Running AI analysis…', 'AI विश्लेषण चल रहा है…']);
+                steps.push(['Generating recommendations…', 'सिफारिशें तैयार हो रही हैं…']);
+            }
+            let step = 0;
+            const stepTimer = setInterval(() => {
+                step = Math.min(step + 1, steps.length - 1);
+                document.getElementById('statusText').textContent = steps[step][0];
+                document.getElementById('statusTextHi').textContent = steps[step][1];
+            }, 4000);
+
+            try {
+                const resp = await fetch(`${API}/api/scan`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        url,
+                        additional_urls,
+                        language: 'hi',
+                        enable_llm_analysis: llmEnabled,
+                        llm_consent_acknowledged: llmConsentGiven,
+                    }),
+                });
+
+                if (!resp.ok) {
+                    const err = await resp.json().catch(() => ({}));
+                    throw new Error(err.detail || 'Failed to start scan');
+                }
+                const data = await resp.json();
+                currentScanId = data.scan_id;
+                currentRecordId = data.record_id || null;
+
+                pollTimer = setInterval(async () => {
+                    try {
+                        const r = await fetch(`${API}/api/scan/${data.scan_id}`);
+                        const result = await r.json();
+                        if (result.status === 'completed') {
+                            clearInterval(pollTimer);
+                            clearInterval(stepTimer);
+                            document.getElementById('status').style.display = 'none';
+                            document.getElementById('scanBtn').disabled = false;
+                            renderResults(result);
+                        } else if (result.status === 'failed') {
+                            clearInterval(pollTimer);
+                            clearInterval(stepTimer);
+                            document.getElementById('status').style.display = 'none';
+                            document.getElementById('scanBtn').disabled = false;
+                            showError(result.error || 'Scan failed');
+                        }
+                    } catch (err) { console.error(err); }
+                }, 2000);
+            } catch (err) {
+                clearInterval(stepTimer);
+                document.getElementById('status').style.display = 'none';
+                document.getElementById('scanBtn').disabled = false;
+                showError(err.message);
+            }
+        }
+
+        function showError(msg) {
+            document.getElementById('errorBox').style.display = 'block';
+            document.getElementById('errorText').textContent = msg;
+        }
+
+        function gradeColor(grade) {
+            return { A: 'var(--green)', B: 'var(--yellow)', C: 'var(--orange)', D: 'var(--red)' }[grade] || 'var(--text-dim)';
+        }
+
+        function renderResults(r) {
+            currentScanId = r.scan_id;
+            currentRecordId = r.record_id || null;
+            const container = document.getElementById('results');
+            const pct = r.overall_score / r.max_score;
+            const circumference = 2 * Math.PI * 68;
+            const offset = circumference * (1 - pct);
+            const color = gradeColor(r.grade);
+
+            let html = `
+                <div class="score-card">
+                    <div class="score-ring-wrap">
+                        <svg class="score-ring" width="160" height="160" viewBox="0 0 160 160">
+                            <circle class="score-ring-bg" cx="80" cy="80" r="68"/>
+                            <circle class="score-ring-fill" cx="80" cy="80" r="68"
+                                stroke="${color}"
+                                stroke-dasharray="${circumference}"
+                                stroke-dashoffset="${offset}"/>
+                        </svg>
+                        <div class="score-number">
+                            <span class="val" style="color:${color}">${r.overall_score}</span>
+                            <span class="max">/ ${r.max_score}</span>
+                        </div>
+                    </div>
+                    <div>
+                        <span class="grade-badge" style="background:${color}20;color:${color}">
+                            Grade ${r.grade} — ${r.badge}
+                        </span>
+                    </div>
+                    <div class="website-url">${r.website}</div>
+                    <div class="scan-date">Scanned: ${r.scan_date}</div>
+                    <div class="report-actions">
+                        <button class="report-btn report-btn-hindi" onclick="downloadHindiReport()">📄 हिंदी रिपोर्ट डाउनलोड करें</button>
+                    </div>
+                    ${currentRecordId ? `<div class="record-id-box">Record ID: ${currentRecordId}</div>` : ''}
+                </div>
+
+                <div class="categories">
+                    ${r.categories.map(c => {
+                        const cpct = c.max_score > 0 ? c.score / c.max_score : 0;
+                        const ccolor = cpct >= 0.8 ? 'var(--green)' : cpct >= 0.5 ? 'var(--yellow)' : 'var(--red)';
+                        return `
+                        <div class="cat-card">
+                            <div class="cat-name">${c.name}</div>
+                            <div class="cat-name-hi">${c.name_hi || ''}</div>
+                            <div class="cat-score" style="color:${ccolor}">${c.score}</div>
+                            <div class="cat-max">/ ${c.max_score}</div>
+                            <div class="cat-bar"><div class="cat-bar-fill" style="width:${cpct*100}%;background:${ccolor}"></div></div>
+                        </div>`;
+                    }).join('')}
+                </div>`;
+
+            if (r.issues && r.issues.length > 0) {
+                const sorted = [...r.issues].sort((a, b) => {
+                    const order = { CRITICAL: 0, HIGH: 1, MEDIUM: 2, LOW: 3, INFO: 4 };
+                    return (order[a.severity] ?? 5) - (order[b.severity] ?? 5);
+                });
+                html += `<div class="section-title">⚠️ Issues Found <span class="section-title-hi">— समस्याएँ</span></div>`;
+                html += sorted.map(i => `
+                    <div class="issue-card" data-severity="${i.severity}">
+                        <div class="issue-header">
+                            <span class="severity-tag ${i.severity}">${i.severity}</span>
+                            <span class="issue-title">${i.title}</span>
+                        </div>
+                        ${i.title_hi ? `<div class="issue-title-hi">${i.title_hi}</div>` : ''}
+                        <div class="issue-desc">${i.description}</div>
+
+                        ${i.what_exists || i.what_is_missing ? `<div class="issue-context">
+                            ${i.what_exists ? `<div class="issue-ctx-row ctx-exists">
+                                <span class="issue-ctx-label">Exists</span>
+                                <div><div class="issue-ctx-text">${i.what_exists}</div>${i.what_exists_hi ? `<div class="issue-ctx-text-hi">${i.what_exists_hi}</div>` : ''}</div>
+                            </div>` : ''}
+                            ${i.what_is_missing ? `<div class="issue-ctx-row ctx-missing">
+                                <span class="issue-ctx-label">Missing</span>
+                                <div><div class="issue-ctx-text">${i.what_is_missing}</div>${i.what_is_missing_hi ? `<div class="issue-ctx-text-hi">${i.what_is_missing_hi}</div>` : ''}</div>
+                            </div>` : ''}
+                        </div>` : ''}
+
+                        ${i.example_good ? `<div class="issue-example">
+                            <span class="issue-example-label">How it should look</span>
+                            <pre>${i.example_good}</pre>
+                        </div>` : ''}
+
+                        ${i.dpdp_reference ? `<div class="issue-dpdp">
+                            <span class="dpdp-icon">⚖️</span>
+                            <div>
+                                <div style="display:flex;align-items:center;gap:0.4rem;flex-wrap:wrap">
+                                    <span class="dpdp-section-tag">${i.dpdp_reference.section}</span>
+                                    <span class="dpdp-title">${i.dpdp_reference.section_title}</span>
+                                    ${i.dpdp_reference.section_title_hi ? `<span class="dpdp-title-hi">— ${i.dpdp_reference.section_title_hi}</span>` : ''}
+                                </div>
+                                <div class="dpdp-summary">${i.dpdp_reference.summary}</div>
+                                ${i.dpdp_reference.summary_hi ? `<div class="dpdp-summary-hi">${i.dpdp_reference.summary_hi}</div>` : ''}
+                            </div>
+                        </div>` : ''}
+
+                        <div class="fix-box">
+                            <div class="fix-label">Fix / समाधान</div>
+                            <div class="fix-text">${i.fix_instructions.english}</div>
+                            <div class="fix-text-hi">${i.fix_instructions.hindi}</div>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            if (r.quick_wins && r.quick_wins.length > 0) {
+                html += `
+                    <div class="quick-wins">
+                        <div class="section-title">⚡ Quick Wins <span class="section-title-hi">— त्वरित सुधार</span></div>
+                        ${r.quick_wins.map((qw, i) => `
+                            <div class="qw-item">
+                                <div class="qw-num">${i + 1}</div>
+                                <div>
+                                    <div class="qw-text">${qw}</div>
+                                    ${r.quick_wins_hi?.[i] ? `<div class="qw-text-hi">${r.quick_wins_hi[i]}</div>` : ''}
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>`;
+            }
+
+            if (r.llm_analysis && r.llm_analysis.summary) {
+                const llm = r.llm_analysis;
+                html += `
+                    <div class="llm-section">
+                        <div class="llm-section-header">
+                            <span class="llm-icon">🤖</span>
+                            <span class="llm-title">AI-Powered Analysis</span>
+                            <span class="llm-model-tag">${llm.llm_model || 'Llama 3.3'}</span>
+                        </div>
+                        <div class="llm-section-body">
+                            <div class="llm-summary">
+                                ${llm.summary}
+                                ${llm.summary_hi ? `<div class="llm-summary-hi">${llm.summary_hi}</div>` : ''}
+                            </div>
+
+                            ${llm.risk_assessment ? `
+                            <div class="llm-risk">
+                                <div class="llm-risk-label">Risk Assessment / जोखिम मूल्यांकन</div>
+                                <div class="llm-risk-text">${llm.risk_assessment}</div>
+                                ${llm.risk_assessment_hi ? `<div class="llm-risk-text-hi">${llm.risk_assessment_hi}</div>` : ''}
+                            </div>` : ''}
+
+                            ${llm.recommendations && llm.recommendations.length > 0 ? `
+                            <div class="section-title" style="font-size:0.95rem;margin-top:0.5rem">📋 Recommendations <span class="section-title-hi">— सिफारिशें</span></div>
+                            ${llm.recommendations.map(rec => `
+                                <div class="llm-rec-card">
+                                    <div class="llm-rec-header">
+                                        <span class="llm-rec-priority ${rec.priority || 'SHORT_TERM'}">${(rec.priority || 'SHORT_TERM').replace('_', ' ')}</span>
+                                        <span class="llm-rec-title">${rec.title || ''}</span>
+                                    </div>
+                                    ${rec.title_hi ? `<div class="llm-rec-title-hi">${rec.title_hi}</div>` : ''}
+                                    <div class="llm-rec-detail">${rec.detail || ''}</div>
+                                    ${rec.detail_hi ? `<div class="llm-rec-detail-hi">${rec.detail_hi}</div>` : ''}
+                                    ${rec.estimated_effort ? `<div class="llm-rec-effort">⏱ Estimated effort: ${rec.estimated_effort}</div>` : ''}
+                                </div>
+                            `).join('')}` : ''}
+
+                            ${llm.compliance_roadmap && llm.compliance_roadmap.length > 0 ? `
+                            <div class="llm-roadmap">
+                                <div class="llm-roadmap-title">🗺️ Compliance Roadmap / अनुपालन रोडमैप</div>
+                                ${llm.compliance_roadmap.map((step, i) => `
+                                    <div class="llm-roadmap-step">
+                                        <div class="llm-step-num">${i + 1}</div>
+                                        <div>
+                                            <div class="llm-step-text">${step}</div>
+                                            ${llm.compliance_roadmap_hi?.[i] ? `<div class="llm-step-text-hi">${llm.compliance_roadmap_hi[i]}</div>` : ''}
+                                        </div>
+                                    </div>
+                                `).join('')}
+                            </div>` : ''}
+
+                            <div class="llm-footer-disclaimer">
+                                ⚠️ ${llm.llm_disclaimer || ''}
+                                ${llm.llm_disclaimer_hi ? `<div class="llm-footer-disclaimer-hi">${llm.llm_disclaimer_hi}</div>` : ''}
+                            </div>
+                        </div>
+                    </div>`;
+            }
+
+            if (r.pages_scanned && r.pages_scanned.length > 0) {
+                html += `
+                    <div class="pages-scanned">
+                        <div class="section-title" style="font-size:0.9rem">📄 Pages Scanned <span class="section-title-hi">— स्कैन किए गए पेज</span></div>
+                        ${r.pages_scanned.map(p => `
+                            <div class="page-entry">
+                                <span class="page-label ${p.source}">${p.source === 'user' ? 'USER' : 'AUTO'}</span>
+                                ${p.label ? `<span style="font-family:var(--font);font-size:0.7rem;color:var(--text-dim);opacity:0.8">[${p.label}]</span>` : ''}
+                                ${p.url}
+                            </div>
+                        `).join('')}
+                    </div>`;
+            }
+
+            container.innerHTML = html;
+            container.style.display = 'block';
+        }
+    </script>
+</body>
+</html>

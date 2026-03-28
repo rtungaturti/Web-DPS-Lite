@@ -1,0 +1,40 @@
+version: "3.9"
+
+services:
+  web-dps-lite:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: web-dps-lite
+    ports:
+      - "8000:8000"
+    environment:
+      - PYTHONUNBUFFERED=1
+      - GROQ_API_KEY=${GROQ_API_KEY:-}
+      - DATABASE_URL=postgresql://webdps:webdps_secret@db:5432/webdps_lite
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  db:
+    image: postgres:16-alpine
+    container_name: web-dps-db
+    environment:
+      POSTGRES_DB: webdps_lite
+      POSTGRES_USER: webdps
+      POSTGRES_PASSWORD: webdps_secret
+    ports:
+      - "5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./init.sql:/docker-entrypoint-initdb.d/01-init.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U webdps -d webdps_lite"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+volumes:
+  pgdata:
